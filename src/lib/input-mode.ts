@@ -13,7 +13,7 @@ export function parseInputMode(value: string | string[] | undefined): InputMode 
   return value === "mutasi" || value === "opname" || value === "pemakaian" ? value : null;
 }
 
-export function scanHref(mode: InputMode | null) {
+export function scanHref(mode: ScanMode | null) {
   return mode ? `/scan?mode=${mode}` : "/scan";
 }
 
@@ -26,4 +26,16 @@ export function modeHome(mode: InputMode | null) {
   if (mode === "opname") return OPNAME_HOME;
   if (mode === "pemakaian") return USAGE_HOME;
   return scanHref(mode);
+}
+
+/** The scanner also serves Penyesuaian, which isn't one of the recording modes: it ends at the adjustment form, not an item page. */
+export type ScanMode = InputMode | "penyesuaian";
+
+export function parseScanMode(value: string | string[] | undefined): ScanMode | null {
+  return value === "penyesuaian" ? value : parseInputMode(value);
+}
+
+/** The new-adjustment form, with the item that was scanned. */
+export function adjustmentFormHref(token: string, session: string | null = null) {
+  return `/penyesuaian/baru?token=${encodeURIComponent(token)}${session ? `&session=${encodeURIComponent(session)}` : ""}`;
 }

@@ -25,7 +25,7 @@ function refresh(id?: string) {
 }
 
 /**
- * Submits an adjustment for finance's approval. Stock doesn't move yet.
+ * Submits an adjustment for finance's (or a master's) approval. Stock doesn't move yet.
  * Row-level security limits this to a master and the inventory's own staff.
  */
 export async function submitAdjustment(args: unknown): Promise<({ ok: true } & { id: string }) | { ok: false; error: string }> {
@@ -73,10 +73,11 @@ const decideSchema = z.object({
   note: z.string().trim().max(500).nullable(),
 });
 
-/** Finance approves (stock moves, and the item's history records it) or rejects (with a reason). */
+/** Finance or a master approves (stock moves, and the item's history records it) or rejects (with a reason). */
 export async function decideAdjustment(args: unknown): Promise<Result> {
   const { supabase, profile } = await getSession();
-  if (profile?.role !== "finance") return { ok: false, error: "Hanya keuangan yang dapat menyetujui atau menolak penyesuaian." };
+  if (profile?.role !== "finance" && profile?.role !== "master")
+    return { ok: false, error: "Hanya keuangan atau master yang dapat menyetujui atau menolak penyesuaian." };
   const parsed = decideSchema.safeParse(args);
   if (!parsed.success) return { ok: false, error: "Permintaan tidak valid." };
   const { id, approve, note } = parsed.data;

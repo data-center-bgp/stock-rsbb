@@ -24,7 +24,7 @@ export default async function AdjustmentPage({ params }: { params: Promise<{ id:
 
   const unit = a.inventory.item.satuan_jual;
   const pending = a.status === "pending";
-  const canDecide = pending && profile?.role === "finance";
+  const canDecide = pending && (profile?.role === "finance" || profile?.role === "master");
   const canCancel = pending && (profile?.role === "master" || a.submitted_by === user.id);
   const after = a.inventory.current_qty + a.delta;
   const effect = `${a.inventory.item.nama}: ${numberFormat.format(a.inventory.current_qty)} → ${numberFormat.format(after)} ${unit}.`;

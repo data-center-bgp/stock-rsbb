@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ChevronLeftIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
 import { PageHeader, cardClass } from "@/components/ui";
-import { INPUT_MODE_LABELS, OPNAME_HOME, USAGE_HOME, type InputMode } from "@/lib/input-mode";
+import { INPUT_MODE_LABELS, OPNAME_HOME, USAGE_HOME, type ScanMode } from "@/lib/input-mode";
 
 // html5-qrcode touches browser-only APIs (camera, DOM) at module load time,
 // so this can't be part of the server-rendered bundle.
@@ -23,9 +23,10 @@ const TIPS = [
   "Kalau membaca dari layar, naikkan kecerahan layarnya.",
 ];
 
-export function ScanScreen({ mode }: { mode: InputMode | null }) {
+export function ScanScreen({ mode }: { mode: ScanMode | null }) {
   // Opname and Pemakaian start at a scan-or-search page; Mutasi at the mode picker.
-  const searchHome = mode === "opname" ? OPNAME_HOME : mode === "pemakaian" ? USAGE_HOME : null;
+  const searchHome =
+    mode === "opname" ? OPNAME_HOME : mode === "pemakaian" ? USAGE_HOME : mode === "penyesuaian" ? "/penyesuaian/baru" : null;
   return (
     <div className="mx-auto w-full max-w-lg">
       <Link
@@ -35,7 +36,7 @@ export function ScanScreen({ mode }: { mode: InputMode | null }) {
         <ChevronLeftIcon className="size-4" /> {mode === "mutasi" ? "Ganti mode" : "Kembali"}
       </Link>
       <PageHeader
-        title={mode ? `Scan · ${INPUT_MODE_LABELS[mode]}` : "Scan QR"}
+        title={mode ? `Scan · ${mode === "penyesuaian" ? "Penyesuaian" : INPUT_MODE_LABELS[mode]}` : "Scan QR"}
         description={
           mode === "mutasi"
             ? "Pindai label item untuk mencatat barang masuk atau keluar."
@@ -43,7 +44,9 @@ export function ScanScreen({ mode }: { mode: InputMode | null }) {
               ? "Pindai label item untuk mencatat hasil hitung fisik."
               : mode === "pemakaian"
                 ? "Pindai label item untuk mencatat pemakaian."
-                : "Pindai label item untuk melihat stoknya."
+                : mode === "penyesuaian"
+                  ? "Pindai label item yang stoknya akan disesuaikan."
+                  : "Pindai label item untuk melihat stoknya."
         }
       />
 

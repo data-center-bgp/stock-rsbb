@@ -8,25 +8,27 @@ import { Alert, PageHeader, cardClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Ajukan Penyesuaian — Stock RSBB" };
 
-type Params = { inv?: string; session?: string; delta?: string };
+type Params = { inv?: string; token?: string; session?: string; delta?: string };
 
-// A link can pre-fill the form: ?inv= the item (id_inventory), ?session= the
-// Stock Opname session it came from, ?delta= the suggested change.
+// A link can pre-fill the form: ?inv= the item (id_inventory) or ?token= its
+// label's QR token (from the scanner), ?session= the Stock Opname session it
+// came from, ?delta= the suggested change.
 export default async function NewAdjustmentPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const { supabase, user, profile } = await getSession();
   if (!user) redirect("/login");
   if (profile?.role !== "master" && profile?.role !== "staff") redirect("/penyesuaian");
 
+  const token = /^[0-9a-f-]{36}$/i.test(params.token ?? "") ? params.token! : null;
+  const invSelect =
+    "id_inventory, id_gudang, current_qty, item:id_barang(nama, satuan_jual), location:id_lokasi(nama_lokasi)";
   const [unitsRes, invRes] = await Promise.all([
     supabase.from("unit").select("id_gudang, nama_gudang, kind").order("nama_gudang"),
-    /^\d+$/.test(params.inv ?? "")
-      ? supabase
-          .from("inventory")
-          .select("id_inventory, id_gudang, current_qty, item:id_barang(nama, satuan_jual), location:id_lokasi(nama_lokasi)")
-          .eq("id_inventory", params.inv!)
-          .maybeSingle()
-      : Promise.resolve(null),
+    token
+      ? supabase.from("inventory").select(invSelect).eq("qr_token", token).maybeSingle()
+      : /^\d+$/.test(params.inv ?? "")
+        ? supabase.from("inventory").select(invSelect).eq("id_inventory", params.inv!).maybeSingle()
+        : Promise.resolve(null),
   ]);
 
   type Row = {
@@ -48,6 +50,8 @@ export default async function NewAdjustmentPage({ searchParams }: { searchParams
       }
     : null;
   const delta = Number(params.delta);
+  // A scanned label that isn't visible to this account (another inventory's, or not ours).
+  const scanMissed = Boolean(token) && !row && !invRes?.error;
 
   return (
     <div className="mx-auto w-full max-w-lg">
@@ -65,6 +69,11 @@ export default async function NewAdjustmentPage({ searchParams }: { searchParams
         <Alert tone="warning">Akun Anda belum terhubung ke inventori. Hubungi admin.</Alert>
       ) : (
         <div className={`${cardClass} p-5`}>
+          {scanMissed && (
+            <div className="mb-4">
+              <Alert tone="warning">Label tidak dikenali, atau bukan item di inventori Anda. Scan ulang atau cari berdasarkan nama.</Alert>
+            </div>
+          )}
           <AdjustmentForm
             units={unitsRes.data}
             lockedGudang={profile.role === "staff" ? profile.id_gudang : null}

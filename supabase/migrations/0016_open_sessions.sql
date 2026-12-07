@@ -11,12 +11,12 @@
 --
 -- If this fails with a duplicate key error, an inventory has two sessions in
 -- progress from different days: finish the older one on the Stock Opname page
--- (or set its status to 'completed') and run this again.
+-- (or set its status to 'completed') and run this again. Safe to run twice.
 
 alter table stock_rsbb.opname_session
-  drop constraint opname_session_id_gudang_opname_date_key;
+  drop constraint if exists opname_session_id_gudang_opname_date_key;
 
-create unique index opname_session_one_open_idx
+create unique index if not exists opname_session_one_open_idx
   on stock_rsbb.opname_session (id_gudang)
   where status = 'in_progress';
 

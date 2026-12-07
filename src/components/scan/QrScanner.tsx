@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui";
-import type { InputMode } from "@/lib/input-mode";
+import { adjustmentFormHref, type ScanMode } from "@/lib/input-mode";
 
 // Our labels encode `<origin>/i/<qr_token>`. Accept that (from any origin —
 // labels may have been printed from localhost or another host) or a bare
@@ -17,7 +17,7 @@ function tokenPathFrom(decodedText: string): string | null {
   }
 }
 
-export function QrScanner({ mode }: { mode: InputMode | null }) {
+export function QrScanner({ mode }: { mode: ScanMode | null }) {
   const router = useRouter();
   const [status, setStatus] = useState<{ tone: "success" | "warning"; text: string } | null>(null);
 
@@ -59,7 +59,9 @@ export function QrScanner({ mode }: { mode: InputMode | null }) {
           handled = true;
           setStatus({ tone: "success", text: "QR terbaca, membuka item..." });
           scanner?.clear().catch(() => {});
-          router.push(mode ? `${path}?mode=${mode}` : path);
+          // Penyesuaian doesn't open the item page: it goes to the form with the item chosen.
+          if (mode === "penyesuaian") router.push(adjustmentFormHref(path.slice("/i/".length)));
+          else router.push(mode ? `${path}?mode=${mode}` : path);
         },
         () => {
           // Per-frame decode miss while aiming the camera — expected, ignore.

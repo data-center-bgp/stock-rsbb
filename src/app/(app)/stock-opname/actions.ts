@@ -9,6 +9,9 @@ type Result = { ok: true } | { ok: false; error: string };
 
 const OPEN_EXISTS = "Sudah ada sesi yang berjalan di inventori ini. Selesaikan dulu sebelum membuat atau membuka sesi lain.";
 
+const NEEDS_0016 =
+  "Database belum diperbarui: jalankan 0016_open_sessions.sql di Supabase SQL Editor, lalu coba lagi. (Satu inventori masih dibatasi satu sesi per hari.)";
+
 const input = z.object({ id: z.uuid(), status: z.enum(["completed", "in_progress"]) });
 
 /**
@@ -60,7 +63,16 @@ export async function startOpnameSession(args: unknown): Promise<({ ok: true } &
     .select("id_opname_session")
     .single();
   if (error) {
-    if (error.code === "23505") return { ok: false, error: OPEN_EXISTS };
+    if (error.code === "23505") {
+      // Only a running session should block this. With none running, the old
+      // one-session-per-day rule is still in the database (0016 not run).
+      const { count } = await supabase
+        .from("opname_session")
+        .select("id_opname_session", { count: "exact", head: true })
+        .eq("id_gudang", parsed.data.id_gudang)
+        .eq("status", "in_progress");
+      return { ok: false, error: count === 0 ? NEEDS_0016 : OPEN_EXISTS };
+    }
     // Row-level security: not this person's inventory.
     if (error.code === "42501") return { ok: false, error: "Anda tidak punya akses ke inventori ini." };
     return { ok: false, error: error.message };

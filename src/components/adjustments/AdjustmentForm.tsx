@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { submitAdjustment } from "@/app/(app)/penyesuaian/actions";
 import { createClient } from "@/lib/supabase/client";
-import { SearchIcon, SpinnerIcon } from "@/components/icons";
-import { Alert, fieldClass, primaryButtonClass } from "@/components/ui";
+import { ScanLineIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
+import { scanHref } from "@/lib/input-mode";
+import { Alert, fieldClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 
 type Unit = { id_gudang: number; nama_gudang: string; kind: string };
 
@@ -162,6 +164,9 @@ export function AdjustmentForm({ units, lockedGudang, initialItem, initialDelta,
           </div>
         ) : (
           <>
+            <Link href={scanHref("penyesuaian")} className={`${secondaryButtonClass} h-11 w-full`}>
+              <ScanLineIcon className="size-4" /> Scan label QR
+            </Link>
             <div className="relative">
               <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <input

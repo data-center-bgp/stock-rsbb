@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
+import { scanHref } from "@/lib/input-mode";
 import { formatDateTime } from "@/lib/dates";
 import {
   ADJUSTMENT_PAGE_SIZE,
@@ -13,8 +14,8 @@ import {
 import { AdjustmentBadge } from "@/components/adjustments/parts";
 import { SignedQty, numberFormat } from "@/components/history/parts";
 import { Pagination } from "@/components/Pagination";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "@/components/icons";
-import { Alert, PageHeader, cardClass, fieldClass, primaryButtonClass } from "@/components/ui";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, ScanLineIcon } from "@/components/icons";
+import { Alert, PageHeader, cardClass, fieldClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Penyesuaian — Stock RSBB" };
 
@@ -27,7 +28,7 @@ function listHref(params: AdjustmentSearchParams, changes: AdjustmentSearchParam
 }
 
 // Stock adjustments: someone submits a + or − to an item's stock with the
-// reason, finance approves or rejects, and only an approval moves the stock
+// reason, finance (or a master) approves or rejects, and only an approval moves the stock
 // (and shows up in the item's Riwayat). Staff see their own inventory's.
 export default async function AdjustmentsPage({ searchParams }: { searchParams: Promise<AdjustmentSearchParams> }) {
   const params = await searchParams;
@@ -44,6 +45,7 @@ export default async function AdjustmentsPage({ searchParams }: { searchParams: 
 
   const canSubmit = profile?.role === "master" || profile?.role === "staff";
   const isFinance = profile?.role === "finance";
+  const isMaster = profile?.role === "master";
   const units = unitsRes.data ?? [];
   const filtered = Boolean(filters.status || filters.unit);
   const base = `/penyesuaian`;
@@ -58,13 +60,20 @@ export default async function AdjustmentsPage({ searchParams }: { searchParams: 
         description={
           isFinance
             ? "Pengajuan penambahan atau pengurangan stok yang menunggu persetujuan Anda."
-            : "Ajukan penambahan atau pengurangan stok yang selisih. Stok baru berubah setelah disetujui keuangan."
+            : isMaster
+              ? "Ajukan penambahan atau pengurangan stok, dan setujui atau tolak pengajuan yang menunggu."
+              : "Ajukan penambahan atau pengurangan stok yang selisih. Stok baru berubah setelah disetujui keuangan."
         }
         actions={
           canSubmit && (
-            <Link href={`${base}/baru`} className={`${primaryButtonClass} h-10`}>
-              <PlusIcon className="size-4" /> Ajukan penyesuaian
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href={scanHref("penyesuaian")} className={`${secondaryButtonClass} h-10 px-4 text-sm`}>
+                <ScanLineIcon className="size-4" /> Scan label
+              </Link>
+              <Link href={`${base}/baru`} className={`${primaryButtonClass} h-10`}>
+                <PlusIcon className="size-4" /> Ajukan penyesuaian
+              </Link>
+            </div>
           )
         }
       />
