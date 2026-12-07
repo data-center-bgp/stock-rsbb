@@ -1,8 +1,11 @@
 {
+  "id": "/input",
   "name": "Stock RSBB",
   "short_name": "Stock RSBB",
   "description": "Aplikasi manajemen stok dan stock opname",
+  "lang": "id",
   "start_url": "/input",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0c5a60",

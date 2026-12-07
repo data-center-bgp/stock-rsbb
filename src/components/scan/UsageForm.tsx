@@ -6,7 +6,8 @@ import { todayInAppZone } from "@/lib/dates";
 import { saveStockTransaction } from "@/lib/save-transaction";
 import { USAGE_HOME, scanHref } from "@/lib/input-mode";
 import { ScanLineIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
-import { Alert, fieldClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { Alert, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { QuantityField, useQuantityEntry } from "@/components/scan/QuantityField";
 import type { InventoryDetail } from "@/lib/types";
 
 // A hospital unit's Mutasi: it only records what it uses (out_usage). Stock
@@ -20,23 +21,24 @@ export function UsageForm({
   onSaved?: (delta: number) => void;
 }) {
   const today = todayInAppZone();
-  const [quantity, setQuantity] = useState("1");
   const [date, setDate] = useState(today);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "queued" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const unit = inventory.item.satuan_jual;
+  const entry = useQuantityEntry(inventory.current_qty, "out", "1");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const qty = Number(quantity);
+    const qty = entry.quantity;
     const problem =
-      !Number.isInteger(qty) || qty <= 0
+      entry.problem ??
+      (!Number.isInteger(qty) || qty <= 0
         ? "Jumlah harus bilangan bulat lebih dari 0."
         : qty > inventory.current_qty
           ? `Jumlah melebihi stok unit (${inventory.current_qty} ${unit}). Lakukan stock opname jika stok fisik berbeda.`
           : !date || date > today
             ? "Tanggal pemakaian tidak boleh setelah hari ini."
-            : null;
+            : null);
     if (problem) {
       setStatus("error");
       setErrorMessage(problem);
@@ -61,7 +63,7 @@ export function UsageForm({
       return;
     }
     setStatus(result.status);
-    setQuantity("1");
+    entry.reset();
     // A queued row isn't in the database yet, so the stock shown stays as it was.
     if (result.status === "saved") onSaved?.(-qty);
   }
@@ -89,23 +91,7 @@ export function UsageForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="quantity" className="text-sm font-medium">
-          Jumlah dipakai ({unit})
-        </label>
-        <input
-          id="quantity"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          className={`${fieldClass} h-12 w-full px-3.5 text-lg font-semibold tabular-nums`}
-        />
-        <p className="text-xs text-muted">
-          Stok unit: {inventory.current_qty} {unit}
-        </p>
-      </div>
+      <QuantityField entry={entry} current={inventory.current_qty} unit={unit} label="Jumlah dipakai" stockLabel="Stok unit" />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="date" className="text-sm font-medium">

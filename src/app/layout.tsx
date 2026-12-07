@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { SyncOnReconnect } from "@/components/SyncOnReconnect";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SyncOnReconnect />
         {children}
+        <InstallPrompt />
       </body>
     </html>
   );

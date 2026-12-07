@@ -7,7 +7,8 @@ import { loadLookups, type Lookups } from "@/lib/lookups";
 import { todayInAppZone } from "@/lib/dates";
 import { ScanLineIcon, SpinnerIcon } from "@/components/icons";
 import { SearchSelect } from "@/components/SearchSelect";
-import { Alert, fieldClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { Alert, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
+import { QuantityField, useQuantityEntry } from "@/components/scan/QuantityField";
 import { MUTASI_TYPES } from "@/lib/mutasi";
 import type { InventoryDetail, StockTransactionType } from "@/lib/types";
 
@@ -41,7 +42,6 @@ export function MutasiForm({
   // sessionStorage for the initial state is safe.
   const [last] = useState(readLast);
   const [type, setType] = useState<StockTransactionType | null>(last?.type ?? null);
-  const [quantity, setQuantity] = useState("");
   const [date, setDate] = useState(last?.date && last.date <= today ? last.date : today);
   const [distributorId, setDistributorId] = useState(last?.distributorId ?? "");
   const [unitId, setUnitId] = useState(last?.unitId ?? "");
@@ -57,9 +57,11 @@ export function MutasiForm({
 
   const spec = MUTASI_TYPES.find((t) => t.value === type) ?? null;
   const unit = inventory.item.satuan_jual;
+  const entry = useQuantityEntry(inventory.current_qty, spec?.direction ?? null);
 
   function validate(qty: number): string | null {
     if (!spec) return "Pilih jenis mutasi.";
+    if (entry.problem) return entry.problem;
     if (!Number.isInteger(qty) || qty <= 0) return "Jumlah harus bilangan bulat lebih dari 0.";
     if (spec.direction === "out" && qty > inventory.current_qty)
       return `Jumlah melebihi stok sistem (${inventory.current_qty} ${unit}). Lakukan stock opname jika stok fisik berbeda.`;
@@ -75,7 +77,7 @@ export function MutasiForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const qty = Number(quantity);
+    const qty = entry.quantity;
     const problem = validate(qty);
     if (problem || !spec) {
       setStatus("error");
@@ -109,7 +111,7 @@ export function MutasiForm({
       return;
     }
     setStatus(result.status);
-    setQuantity("");
+    entry.reset();
     setBatch("");
     setExpiry("");
     if (result.status === "saved") onSaved?.(spec.direction === "in" ? qty : -qty);
@@ -174,25 +176,7 @@ export function MutasiForm({
 
       {spec && (
         <>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="quantity" className={labelClass}>
-              Jumlah ({unit})
-            </label>
-            <input
-              id="quantity"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              className={`${fieldClass} h-12 w-full px-3.5 text-lg font-semibold tabular-nums`}
-            />
-            {spec.direction === "out" && (
-              <p className="text-xs text-muted">
-                Stok sistem: {inventory.current_qty} {unit}
-              </p>
-            )}
-          </div>
+          <QuantityField entry={entry} current={inventory.current_qty} unit={unit} label="Jumlah" />
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="date" className={labelClass}>
