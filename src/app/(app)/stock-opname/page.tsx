@@ -106,7 +106,14 @@ export default async function StockOpnamePage({ searchParams }: { searchParams: 
 
         {result.error && (
           <div className="px-4 pb-4 lg:px-5">
-            <Alert tone="danger">Gagal memuat sesi: {result.error.message}</Alert>
+            {result.error.code === "PGRST205" ? (
+              <Alert tone="warning">
+                Data sesi belum tersedia di database. Jalankan <code>supabase/migrations/0015_opname_sessions.sql</code> di
+                Supabase SQL Editor, lalu muat ulang halaman ini.
+              </Alert>
+            ) : (
+              <Alert tone="danger">Gagal memuat sesi: {result.error.message}</Alert>
+            )}
           </div>
         )}
 
