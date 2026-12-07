@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Stock RSBB: Panduan penggunaan</title><style>
+:root{--teal:#0f6b73;--teal-d:#0a4e55;--ink:#14272b;--muted:#5b6b6e;--line:#d9e3e4;--bg:#f2f6f6;--amber:#b45309}
+*{box-sizing:border-box}
+html{font-family:"Segoe UI",Inter,system-ui,sans-serif;color:var(--ink);font-size:11pt;line-height:1.55}
+body{margin:0;background:#fff}
+@page{size:A4;margin:18mm 16mm 18mm 16mm}
+.cover{min-height:255mm;display:flex;flex-direction:column;justify-content:center;padding:0 6mm;page-break-after:always}
+.cover .tag{color:var(--teal);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:10pt}
+.cover h1{font-size:44pt;line-height:1.05;margin:6mm 0 3mm;letter-spacing:-.02em}
+.cover p{font-size:15pt;color:var(--muted);margin:0 0 10mm;max-width:130mm}
+.cover .url{font-size:11pt;color:var(--teal-d);font-weight:600}
+.cover .bar{width:34mm;height:3mm;background:var(--teal);border-radius:2mm;margin:0 0 8mm}
+h2.toc-h{font-size:20pt;margin:0 0 6mm}
+.toc{page-break-after:always}
+.toc ol{padding:0;margin:0;list-style:none;columns:1}
+.toc li{display:flex;gap:4mm;padding:2.2mm 0;border-bottom:1px solid var(--line)}
+.toc li b{width:9mm;color:var(--teal)}
+.toc li span.w{margin-left:auto;color:var(--muted);font-size:9.5pt}
+section.sec{page-break-before:always}
+section.sec:first-of-type{page-break-before:auto}
+.sec h2{font-size:21pt;line-height:1.2;margin:0 0 1.5mm;letter-spacing:-.01em}
+.sec h2 .n{color:var(--teal);margin-right:3mm}
+.who{display:inline-block;background:#e3f0f0;color:var(--teal-d);border-radius:99px;padding:.6mm 3.4mm;font-size:9.5pt;font-weight:600;margin:1mm 0 3mm}
+.intro{font-size:12pt;color:var(--muted);margin:0 0 5mm}
+ol.steps{padding:0;margin:0 0 5mm;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 3mm 11mm}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:.3mm;width:7mm;height:7mm;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:9.5pt;display:grid;place-items:center;text-align:center;line-height:7mm}
+table.t{width:100%;border-collapse:collapse;margin:0 0 5mm}
+table.t td{padding:3mm 4mm;border:1px solid var(--line);vertical-align:top}
+table.t td:first-child{width:34mm;font-weight:700;background:var(--bg)}
+.note{border-left:3mm solid #f1c27a;background:#fff8ec;padding:3mm 4mm;margin:0 0 3mm;border-radius:0 2mm 2mm 0;font-size:10.5pt}
+.note:before{content:"Catatan  ";font-weight:700;color:var(--amber)}
+figure{margin:0 0 5mm;page-break-inside:avoid}
+figure img{display:block;width:100%;border:1px solid var(--line);border-radius:2.5mm}
+figure.p{display:inline-block;vertical-align:top;margin-right:5mm}
+figure.p img{width:auto;height:112mm}
+figcaption{font-size:9.5pt;color:var(--muted);margin-top:1.6mm}
+.figs{margin:2mm 0 0}
+.flow{margin:0 0 8mm}
+.flow div{display:flex;gap:5mm;padding:3mm 0;border-bottom:1px solid var(--line)}
+.flow b{width:28mm;color:var(--teal)}
+dl.faq dt{font-weight:700;margin-top:4mm}
+dl.faq dd{margin:.5mm 0 0;color:var(--muted)}
+b{font-weight:700}
+</style></head><body><div class="cover"><div class="bar"></div><div class="tag">Rumah Sakit Balikpapan Baru</div><h1>Stock RSBB<br>Panduan penggunaan</h1><p>Cara memakai semua fitur: dari mencatat mutasi dan menghitung stok, sampai penyesuaian, impor, dan pengaturan pengguna.</p><div class="url">stock-rsbb.barokahperkasagroup.tech</div></div><div class="toc"><h2 class="toc-h">Daftar isi</h2><ol><li><b>1</b><a href="#masuk" style="color:inherit;text-decoration:none">Masuk dan memasang aplikasi</a><span class="w">Semua pengguna</span></li><li><b>2</b><a href="#peran" style="color:inherit;text-decoration:none">Peran pengguna</a><span class="w">Semua pengguna</span></li><li><b>3</b><a href="#dashboard" style="color:inherit;text-decoration:none">Dashboard</a><span class="w">Semua peran</span></li><li><b>4</b><a href="#stok" style="color:inherit;text-decoration:none">Data Stok</a><span class="w">Semua peran</span></li><li><b>5</b><a href="#input" style="color:inherit;text-decoration:none">Input Data: Mutasi, Stock Opname, dan Pemakaian</a><span class="w">Master dan staf</span></li><li><b>6</b><a href="#scan" style="color:inherit;text-decoration:none">Mutasi lewat scan label QR (HP)</a><span class="w">Master dan staf</span></li><li><b>7</b><a href="#mutasi-tabel" style="color:inherit;text-decoration:none">Mutasi dari Tabel (komputer)</a><span class="w">Master dan staf</span></li><li><b>8</b><a href="#sisa-vs-jumlah" style="color:inherit;text-decoration:none">Isi jumlah atau isi sisa stok?</a><span class="w">Master dan staf</span></li><li><b>9</b><a href="#penerimaan" style="color:inherit;text-decoration:none">Penerimaan barang: batch dan expire date</a><span class="w">Master dan staf farmasi</span></li><li><b>10</b><a href="#opname" style="color:inherit;text-decoration:none">Stock Opname</a><span class="w">Master dan staf (lihat saja untuk manajer dan keuangan)</span></li><li><b>11</b><a href="#opname-hp" style="color:inherit;text-decoration:none">Menghitung lewat scan atau cari nama</a><span class="w">Master dan staf</span></li><li><b>12</b><a href="#penyesuaian" style="color:inherit;text-decoration:none">Penyesuaian stok</a><span class="w">Master dan staf mengajukan; keuangan dan master memutuskan</span></li><li><b>13</b><a href="#riwayat" style="color:inherit;text-decoration:none">Riwayat</a><span class="w">Semua peran</span></li><li><b>14</b><a href="#label" style="color:inherit;text-decoration:none">Label QR</a><span class="w">Semua peran</span></li><li><b>15</b><a href="#impor-stok" style="color:inherit;text-decoration:none">Impor Stok</a><span class="w">Master</span></li><li><b>16</b><a href="#impor-item" style="color:inherit;text-decoration:none">Impor Item Unit</a><span class="w">Master</span></li><li><b>17</b><a href="#pengguna" style="color:inherit;text-decoration:none">Pengguna</a><span class="w">Master</span></li><li><b>18</b><a href="#master" style="color:inherit;text-decoration:none">Data Master</a><span class="w">Master</span></li><li><b>19</b><a href="#alur" style="color:inherit;text-decoration:none">Alur kerja dan tanya jawab</a></li></ol></div><section class="sec" id="masuk">
+<h2><span class="n">1.</span>Masuk dan memasang aplikasi</h2>
+<span class="who">Semua pengguna</span>
+<p class="intro">Stock RSBB dibuka dari browser di komputer, dan dipasang sebagai aplikasi di HP atau tablet.</p>
+<ol class="steps"><li>Buka stock-rsbb.barokahperkasagroup.tech lalu masuk dengan email dan password yang diberikan admin. Tidak ada pendaftaran sendiri.</li><li>Di HP atau tablet, aplikasi harus dipasang dulu. Ketuk <b>Pasang Stock RSBB</b>.</li><li>Android (Chrome): ikuti kotak pemasangan yang muncul. Bila tidak muncul, buka menu browser lalu pilih <b>Instal aplikasi</b>.</li><li>iPhone (harus Safari): ketuk <b>Pasang Stock RSBB</b> untuk membuka menu Bagikan, pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Tutup browser, lalu buka Stock RSBB dari ikon di layar utama. Aplikasi hanya bisa dipakai dari ikon itu.</li></ol>
+<div class="note">Komputer tidak perlu memasang apa pun; cukup pakai browser.</div>
+<div class="note">Di iPhone, Chrome tidak bisa memasang aplikasi. Bila halaman dibuka dari Chrome atau WhatsApp, salin tautannya dan buka di Safari.</div>
+<div class="figs">
+<figure class=""><img src="gambar/00-login.png" alt="Halaman masuk"><figcaption>Halaman masuk</figcaption></figure>
+<figure class="p"><img src="gambar/m4-pasang-android.png" alt="Layar pasang di Android"><figcaption>Layar pasang di Android</figcaption></figure>
+<figure class="p"><img src="gambar/m5-pasang-iphone.png" alt="Layar pasang di iPhone (Safari)"><figcaption>Layar pasang di iPhone (Safari)</figcaption></figure>
+</div>
+</section><section class="sec" id="peran">
+<h2><span class="n">2.</span>Peran pengguna</h2>
+<span class="who">Semua pengguna</span>
+<p class="intro">Menu dan tombol yang terlihat mengikuti peran akun. Peran diatur master di menu Pengguna.</p>
+<table class="t"><tr><td>Master</td><td>Semua fitur: mencatat di semua inventori, menyetujui penyesuaian, impor, mengatur pengguna dan Data Master.</td></tr><tr><td>Staf</td><td>Mencatat mutasi atau pemakaian, stock opname, dan mengajukan penyesuaian, hanya di inventori miliknya.</td></tr><tr><td>Keuangan</td><td>Melihat semua data dan menyetujui atau menolak pengajuan penyesuaian.</td></tr><tr><td>Manajer</td><td>Hanya melihat semua data (dashboard, stok, riwayat). Tidak bisa mencatat.</td></tr></table>
+<div class="note">Akun baru belum punya peran dan belum melihat data sampai master menyetujuinya.</div>
+</section><section class="sec" id="dashboard">
+<h2><span class="n">3.</span>Dashboard</h2>
+<span class="who">Semua peran</span>
+<p class="intro">Ringkasan stok di semua inventori, dan tabel Pergerakan Stok untuk melihat apa yang berubah.</p>
+<ol class="steps"><li>Empat kartu di atas: <b>Total Item</b>, <b>Stok Habis</b>, <b>Mutasi Hari Ini</b>, dan <b>Selisih Opname</b>. Klik kartu untuk melihat daftar di baliknya.</li><li>Tabel <b>Pergerakan Stok</b> menampilkan, untuk tiap item, jumlah barang masuk (+) dan keluar (−) dari semua mutasi, stock opname, dan penyesuaian, bersama stok saat ini.</li><li>Pilih rentang waktu: <b>3 hari</b>, <b>7 hari</b>, <b>14 hari</b>, atau <b>Bulan ini</b>.</li><li>Cari nama item, atau pilih satu inventori. Centang <b>Tampilkan item tanpa mutasi</b> untuk melihat semuanya.</li></ol>
+<div class="note">Di bawah angka tiap item ada rinciannya: berapa dari mutasi, berapa dari opname, berapa dari penyesuaian.</div>
+<div class="figs">
+<figure class=""><img src="gambar/01-dashboard.png" alt="Dashboard dengan Pergerakan Stok"><figcaption>Dashboard dengan Pergerakan Stok</figcaption></figure>
+</div>
+</section><section class="sec" id="stok">
+<h2><span class="n">4.</span>Data Stok</h2>
+<span class="who">Semua peran</span>
+<p class="intro">Stok terkini setiap item, dijumlahkan di semua inventori atau dirinci per inventori.</p>
+<ol class="steps"><li>Tab <b>Semua Stok</b>: satu baris per item, dengan kolom Total, Farmasi, dan Di Unit.</li><li>Saring dengan <b>Status</b> (Tersedia atau Habis) dan <b>Sebaran</b> (hanya yang ada di unit).</li><li>Klik sebuah item untuk melihat stoknya di tiap inventori.</li><li>Tab <b>Per Inventori</b>: pilih satu inventori untuk melihat semua itemnya, lengkap dengan lokasi.</li></ol>
+<div class="figs">
+<figure class=""><img src="gambar/03-data-stok.png" alt="Data Stok, tab Semua Stok"><figcaption>Data Stok, tab Semua Stok</figcaption></figure>
+</div>
+</section><section class="sec" id="input">
+<h2><span class="n">5.</span>Input Data: Mutasi, Stock Opname, dan Pemakaian</h2>
+<span class="who">Master dan staf</span>
+<p class="intro">Pusat pencatatan. Di HP, item dipilih lewat scan label QR atau cari nama. Di komputer, ada juga entri lewat tabel.</p>
+<ol class="steps"><li>Buka <b>Input Data</b>. Staf farmasi melihat <b>Mutasi</b>; staf unit rumah sakit melihat <b>Pemakaian</b>.</li><li><b>Stock Opname</b> untuk menghitung stok fisik dan melihat selisihnya dengan stok sistem.</li><li><b>Penyesuaian</b> untuk mengajukan koreksi stok yang disetujui keuangan; <b>Riwayat</b> untuk melihat semua catatan.</li><li>Di komputer ada kartu tambahan <b>Mutasi dari Tabel</b> (atau <b>Pemakaian dari Tabel</b> di unit) untuk mengisi banyak item sekaligus.</li></ol>
+<div class="note">Staf hanya bisa mencatat di inventori miliknya. Master memilih inventori dulu.</div>
+<div class="figs">
+<figure class=""><img src="gambar/04-input-data.png" alt="Input Data di komputer"><figcaption>Input Data di komputer</figcaption></figure>
+<figure class="p"><img src="gambar/m1-input-data.png" alt="Input Data di HP"><figcaption>Input Data di HP</figcaption></figure>
+</div>
+</section><section class="sec" id="scan">
+<h2><span class="n">6.</span>Mutasi lewat scan label QR (HP)</h2>
+<span class="who">Master dan staf</span>
+<p class="intro">Cara tercepat di lapangan: pindai label QR di rak, lalu catat.</p>
+<ol class="steps"><li>Buka <b>Input Data</b> lalu <b>Mutasi</b> (atau <b>Pemakaian</b> di unit), dan ketuk <b>Scan label QR</b>. Izinkan akses kamera saat diminta.</li><li>Arahkan kamera ke label. Layar item terbuka dengan nama, lokasi, dan stok sistem. Tidak ada label? Pakai <b>cari nama item</b>.</li><li>Pilih jenis mutasi: <b>Penerimaan Barang</b>, <b>Retur dari Unit</b>, <b>Pengiriman ke Unit</b>, <b>Retur ke Distributor</b>, atau <b>Pemusnahan</b>.</li><li>Isi jumlah, atau pilih <b>Isi sisa stok</b> dan ketik sisa di rak; selisihnya dihitung otomatis. Isi tanggal, serta distributor, batch, dan expire date untuk penerimaan dan retur ke distributor, atau unit untuk pengiriman dan retur dari unit.</li><li>Ketuk <b>Simpan Mutasi</b>, lalu <b>Scan item berikutnya</b>.</li></ol>
+<div class="note">Tidak ada sinyal? Catatan disimpan di HP dan terkirim otomatis saat online kembali.</div>
+<div class="note">Jenis, tanggal, dan distributor terakhir dipakai lagi untuk item berikutnya, jadi menerima satu kiriman banyak item jadi cepat.</div>
+<div class="figs">
+<figure class="p"><img src="gambar/m2-scan.png" alt="Layar scan"><figcaption>Layar scan</figcaption></figure>
+<figure class="p"><img src="gambar/m6-item-mutasi.png" alt="Layar item setelah scan"><figcaption>Layar item setelah scan</figcaption></figure>
+</div>
+</section><section class="sec" id="mutasi-tabel">
+<h2><span class="n">7.</span>Mutasi dari Tabel (komputer)</h2>
+<span class="who">Master dan staf</span>
+<p class="intro">Mengisi banyak item sekaligus: jenis, tanggal, dan distributor dipilih sekali, lalu tiap item cukup diisi angkanya.</p>
+<ol class="steps"><li>Buka <b>Input Data</b> lalu <b>Mutasi dari Tabel</b>. Master memilih inventori di bagian atas.</li><li>Pilih <b>Jenis mutasi</b> dan tanggalnya. Untuk penerimaan atau retur ke distributor pilih juga distributornya; untuk pengiriman atau retur dari unit pilih unitnya.</li><li>Pilih cara mengisi: <b>Isi sisa stok</b> atau <b>Isi jumlah</b> (lihat bagian berikutnya).</li><li>Isi hanya item yang berubah. Perubahan muncul langsung, misalnya <b>−3</b> dengan keterangan &ldquo;stok jadi 27&rdquo;.</li><li>Tekan <b>Enter</b> atau <b>Simpan</b> untuk menyimpan satu baris. Kursor pindah ke item berikutnya.</li><li>Gunakan kotak <b>Cari nama item</b> untuk menemukan item; tabel menampilkan 50 item per halaman.</li></ol>
+<div class="note">Di unit rumah sakit, halamannya bernama <b>Pemakaian dari Tabel</b> dan hanya mencatat pemakaian.</div>
+<div class="figs">
+<figure class=""><img src="gambar/05-mutasi-tabel.png" alt="Mutasi dari Tabel"><figcaption>Mutasi dari Tabel</figcaption></figure>
+<figure class=""><img src="gambar/06-mutasi-sisa-stok.png" alt="Mengisi sisa stok: perubahan langsung terlihat"><figcaption>Mengisi sisa stok: perubahan langsung terlihat</figcaption></figure>
+</div>
+</section><section class="sec" id="sisa-vs-jumlah">
+<h2><span class="n">8.</span>Isi jumlah atau isi sisa stok?</h2>
+<span class="who">Master dan staf</span>
+<p class="intro">Dua cara mengisi angka yang sama. Hasil yang disimpan identik.</p>
+<table class="t"><tr><td>Isi jumlah</td><td>Ketik berapa yang bergerak. Cocok bila ada surat jalan atau permintaan dengan angka tertulis.</td></tr><tr><td>Isi sisa stok</td><td>Hitung yang tersisa di rak, lalu ketik angkanya. Aplikasi menghitung berapa yang bergerak. Tidak perlu mengurangi sendiri.</td></tr></table>
+<ol class="steps"><li>Contoh: stok sistem 30, lalu 5 keluar. <b>Isi jumlah</b>: ketik <b>5</b>. <b>Isi sisa stok</b>: ketik <b>25</b>. Keduanya menyimpan &ldquo;5 keluar&rdquo;.</li><li>Untuk barang keluar, sisa stok harus lebih kecil dari stok sistem. Untuk barang masuk, harus lebih besar. Bila tidak, aplikasi menjelaskan alasannya di baris itu.</li></ol>
+<div class="note">Bila hitungan fisik berbeda karena sebab lain, pakai Stock Opname, atau Penyesuaian untuk memperbaiki stok.</div>
+</section><section class="sec" id="penerimaan">
+<h2><span class="n">9.</span>Penerimaan barang: batch dan expire date</h2>
+<span class="who">Master dan staf farmasi</span>
+<p class="intro">Penerimaan Barang dan Retur ke Distributor wajib mencatat distributor, nomor batch, dan tanggal kedaluwarsa.</p>
+<ol class="steps"><li>Di Mutasi dari Tabel, pilih jenis <b>Penerimaan Barang</b>. Pilih <b>Nama Distributor</b> di bagian atas.</li><li>Setiap baris sekarang punya kolom <b>Nomor batch</b> dan <b>Expire date</b>. Isi keduanya untuk tiap item yang diterima.</li><li>Ketik jumlah atau sisa stok, lalu tekan <b>Enter</b>. Batch dan expire date dikosongkan lagi setelah tersimpan.</li></ol>
+<div class="note">Distributor yang belum ada ditambahkan master di Data Master.</div>
+<div class="figs">
+<figure class=""><img src="gambar/07-mutasi-penerimaan.png" alt="Penerimaan barang dengan batch dan expire date"><figcaption>Penerimaan barang dengan batch dan expire date</figcaption></figure>
+</div>
+</section><section class="sec" id="opname">
+<h2><span class="n">10.</span>Stock Opname</h2>
+<span class="who">Master dan staf (lihat saja untuk manajer dan keuangan)</span>
+<p class="intro">Menghitung stok fisik dan membandingkannya dengan stok sistem. Tiap inventori punya satu sesi yang berjalan.</p>
+<ol class="steps"><li>Buka <b>Stock Opname</b> dan tekan <b>Buat sesi baru</b>, lalu pilih inventori. Hanya satu sesi bisa berjalan di satu inventori; selesaikan dulu yang lama.</li><li>Buka sesi. Di bagian atas terlihat <b>Item dihitung</b>, <b>Item selisih</b>, <b>Selisih bersih</b>, dan <b>Hitungan</b>.</li><li>Tab <b>Belum dihitung</b> menampilkan item yang belum dihitung. Ketik hasil hitung fisik tiap item; <b>Selisih</b> langsung muncul. Tekan <b>Enter</b> atau <b>Simpan</b>.</li><li>Tab <b>Hasil hitung</b> memuat semua hitungan, dengan siapa yang menghitung dan kapan. Centang <b>Hanya yang selisih</b> untuk menyaring.</li><li>Atau tekan <b>Lanjut menghitung</b> untuk menghitung lewat scan label atau cari nama (cocok di HP).</li><li>Bila semua selesai, tekan <b>Selesaikan sesi</b>. Sesi yang selesai tidak menerima hitungan baru; <b>Buka kembali</b> bila perlu menambah.</li></ol>
+<div class="note">Di inventori farmasi, hitungan tidak mengubah stok sistem. Selisihnya dipakai sebagai dasar mengajukan Penyesuaian.</div>
+<div class="note">Di unit rumah sakit, hitungan langsung menjadi stok unit. Hitungan pertama sebuah item yang belum punya catatan menjadi stok awalnya, tanpa selisih.</div>
+<div class="figs">
+<figure class=""><img src="gambar/08-stock-opname-daftar.png" alt="Daftar sesi Stock Opname"><figcaption>Daftar sesi Stock Opname</figcaption></figure>
+<figure class=""><img src="gambar/10-stock-opname-belum-dihitung.png" alt="Menghitung langsung di tabel Belum dihitung"><figcaption>Menghitung langsung di tabel Belum dihitung</figcaption></figure>
+</div>
+</section><section class="sec" id="opname-hp">
+<h2><span class="n">11.</span>Menghitung lewat scan atau cari nama</h2>
+<span class="who">Master dan staf</span>
+<p class="intro">Untuk menghitung di rak dengan HP, atau saat hanya beberapa item.</p>
+<ol class="steps"><li>Buka <b>Input Data</b> lalu <b>Stock Opname</b>. Pastikan ada sesi yang berjalan; bila belum, buat dulu di menu Stock Opname.</li><li>Ketuk <b>Scan label QR</b>, atau ketik nama item di kotak pencarian.</li><li>Di layar item, ketik <b>Jumlah hasil hitung fisik</b>. Kotak di bawahnya menampilkan selisih dengan stok sistem.</li><li>Ketuk <b>Simpan hasil hitung</b>, lalu <b>Scan item berikutnya</b>.</li></ol>
+<div class="note">Stock Opname perlu koneksi internet saat menyimpan.</div>
+<div class="figs">
+<figure class="p"><img src="gambar/m3-opname.png" alt="Memulai hitungan"><figcaption>Memulai hitungan</figcaption></figure>
+<figure class="p"><img src="gambar/m7-item-opname.png" alt="Hitung di layar item"><figcaption>Hitung di layar item</figcaption></figure>
+</div>
+</section><section class="sec" id="penyesuaian">
+<h2><span class="n">12.</span>Penyesuaian stok</h2>
+<span class="who">Master dan staf mengajukan; keuangan dan master memutuskan</span>
+<p class="intro">Koreksi stok sistem yang harus disetujui dulu. Stok baru berubah setelah disetujui.</p>
+<ol class="steps"><li>Buka <b>Penyesuaian</b> lalu <b>Ajukan penyesuaian</b>, atau tekan <b>Ajukan penyesuaian</b> langsung dari baris yang selisih di sesi Stock Opname (isiannya terisi otomatis).</li><li>Pilih inventori dan item (boleh dengan <b>Scan label QR</b>). Pilih <b>Tambah stok</b> atau <b>Kurangi stok</b>, isi jumlah, dan tulis <b>Alasan</b>.</li><li>Tekan <b>Ajukan ke keuangan</b>. Status awalnya <b>Menunggu</b>.</li><li>Keuangan atau master membuka pengajuan lalu <b>menyetujui</b> atau <b>menolak</b>; penolakan wajib disertai alasan. Pengaju bisa <b>membatalkan</b> selama masih menunggu.</li><li>Setelah disetujui, stok berubah dan penyesuaian muncul di Riwayat lengkap dengan alasannya.</li></ol>
+<div class="note">Daftar Penyesuaian bisa disaring menurut inventori dan status (Menunggu, Disetujui, Ditolak, Dibatalkan).</div>
+<div class="figs">
+<figure class=""><img src="gambar/12-penyesuaian.png" alt="Daftar penyesuaian"><figcaption>Daftar penyesuaian</figcaption></figure>
+<figure class=""><img src="gambar/13-penyesuaian-baru.png" alt="Form pengajuan"><figcaption>Form pengajuan</figcaption></figure>
+</div>
+</section><section class="sec" id="riwayat">
+<h2><span class="n">13.</span>Riwayat</h2>
+<span class="who">Semua peran</span>
+<p class="intro">Catatan semua mutasi dan stock opname, terbaru di atas. Tidak bisa diubah, jadi berfungsi sebagai log.</p>
+<ol class="steps"><li>Pilih tab <b>Semua</b>, <b>Mutasi</b>, atau <b>Stock Opname</b>.</li><li>Saring menurut inventori, rentang tanggal <b>Dari</b> dan <b>Sampai</b>, atau <b>Hanya yang saya catat</b>.</li><li>Tiap baris menunjukkan tanggal, jenis, item, lokasi, jumlah atau selisih, keterangan, serta siapa yang mencatat dan kapan.</li><li>Dari layar sebuah item, <b>Riwayat item ini</b> membuka riwayat khusus item itu.</li></ol>
+<div class="figs">
+<figure class=""><img src="gambar/14-riwayat.png" alt="Riwayat"><figcaption>Riwayat</figcaption></figure>
+</div>
+</section><section class="sec" id="label">
+<h2><span class="n">14.</span>Label QR</h2>
+<span class="who">Semua peran</span>
+<p class="intro">Mencetak label QR untuk ditempel di rak. Satu label per item di lokasinya.</p>
+<ol class="steps"><li>Buka <b>Label QR</b> dan pilih inventori. Jumlah item tampil di kartunya.</li><li>Setiap label menampilkan QR di atas, lalu nama item dan satuan, lokasi, dan inventori, tersusun vertikal.</li><li>Tekan <b>Cetak label</b>. Tunggu QR selesai dibuat, lalu pilih printer di dialog cetak.</li><li>Tempel label di rak. Scan label itu dengan HP untuk membuka layar item.</li></ol>
+<div class="note">Label memuat alamat aplikasi tempat halaman dibuka. Cetak dari alamat produksi, bukan dari alamat uji.</div>
+<div class="figs">
+<figure class=""><img src="gambar/15-label-qr.png" alt="Pilih inventori"><figcaption>Pilih inventori</figcaption></figure>
+<figure class=""><img src="gambar/15b-label-qr-cetak.png" alt="Label siap cetak"><figcaption>Label siap cetak</figcaption></figure>
+</div>
+</section><section class="sec" id="impor-stok">
+<h2><span class="n">15.</span>Impor Stok</h2>
+<span class="who">Master</span>
+<p class="intro">Mencatat banyak mutasi sekaligus dari Excel. Setiap baris menjadi satu transaksi, sama seperti diinput satu per satu, dan tampil di Riwayat.</p>
+<ol class="steps"><li>Buka <b>Impor Stok</b> dan tekan <b>Unduh templat</b>.</li><li>Isi templat, satu baris per mutasi, lalu simpan sebagai .xlsx atau .csv.</li><li>Tekan <b>Pilih file</b> dan pilih berkas itu. Semua baris diperiksa dulu.</li><li>Perbaiki baris yang salah di Excel lalu unggah ulang. Impor baru berjalan setelah semua baris benar.</li><li>Bila ada baris yang sama persis dengan transaksi yang sudah ada, periksa dulu, centang pernyataan di bawah tabel, lalu tekan <b>Impor</b>.</li></ol>
+<div class="note">Tidak ada baris yang disimpan sebagian: impor berjalan seluruhnya atau tidak sama sekali.</div>
+<div class="figs">
+<figure class=""><img src="gambar/16-impor-stok.png" alt="Impor Stok"><figcaption>Impor Stok</figcaption></figure>
+</div>
+</section><section class="sec" id="impor-item">
+<h2><span class="n">16.</span>Impor Item Unit</h2>
+<span class="who">Master</span>
+<p class="intro">Mengisi daftar item awal unit rumah sakit yang masih kosong, supaya unit bisa langsung mencatat pemakaian dan stock opname.</p>
+<ol class="steps"><li>Buka <b>Impor Item Unit</b> dan tekan <b>Unduh templat</b>. Kolomnya: <b>Inventori</b>, <b>Barang</b>, <b>ID Barang</b>, dan <b>Stok Awal</b> (opsional).</li><li>Isi satu baris per item yang dipegang sebuah unit. Barang harus sudah ada di katalog. <b>ID Barang</b> dipakai lebih dulu daripada nama.</li><li>Bila file hanya berisi satu unit, pilih <b>Inventori tujuan</b> di halaman; bila tidak, kolom Inventori di file menentukan unit tiap baris.</li><li>Pilih file. Setiap baris diperiksa dan diberi status <b>Ditambah</b>, <b>Sudah ada</b>, atau <b>Salah</b>.</li><li>Bila tidak ada yang salah, tekan <b>Tambahkan</b>. Tidak ada yang tersimpan sebagian: satu baris salah menahan seluruh impor.</li></ol>
+<div class="note">Item yang sudah ada di unit dilewati dan stoknya tidak berubah, jadi file yang sama aman diunggah dua kali.</div>
+<div class="note">Stok Awal digantikan oleh hitungan stock opname pertama di unit itu.</div>
+<div class="figs">
+<figure class=""><img src="gambar/17-impor-item-unit.png" alt="Impor Item Unit"><figcaption>Impor Item Unit</figcaption></figure>
+</div>
+</section><section class="sec" id="pengguna">
+<h2><span class="n">17.</span>Pengguna</h2>
+<span class="who">Master</span>
+<p class="intro">Mengatur peran dan inventori setiap pengguna.</p>
+<ol class="steps"><li>Akun baru dibuat admin di Supabase (Authentication, lalu Users). Setelah orangnya masuk ke Stock RSBB satu kali, akunnya muncul di daftar ini dengan status <b>Belum disetujui</b>.</li><li>Isi <b>Nama</b>, pilih <b>Peran</b> (Staf, Manajer, Keuangan, atau Master), dan pilih <b>Inventori</b> untuk staf.</li><li>Tekan <b>Simpan</b> pada baris pengguna itu.</li></ol>
+<div class="note">Akun master sendiri diubah lewat SQL, bukan dari halaman ini.</div>
+<div class="note">Contoh alamat email pada gambar diganti agar tidak menampilkan akun asli.</div>
+<div class="figs">
+<figure class=""><img src="gambar/18-pengguna.png" alt="Pengguna"><figcaption>Pengguna</figcaption></figure>
+</div>
+</section><section class="sec" id="master">
+<h2><span class="n">18.</span>Data Master</h2>
+<span class="who">Master</span>
+<p class="intro">Daftar distributor dan unit rumah sakit yang dipakai saat mencatat mutasi farmasi.</p>
+<ol class="steps"><li>Buka <b>Data Master</b>. Dua daftar: <b>Distributor</b> dan <b>Unit</b>.</li><li><b>Tambah</b> untuk entri baru, <b>Ubah</b> untuk mengganti nama, <b>Nonaktifkan</b> untuk menyembunyikannya dari pilihan tanpa menghapus riwayatnya.</li><li><b>Impor</b> memasukkan banyak entri dari ekspor sistem rumah sakit. Pilih kolom nama (dan kolom ID bila ada); impor ulang memperbarui nama berdasarkan ID, bukan menggandakan.</li></ol>
+<div class="figs">
+<figure class=""><img src="gambar/19-data-master.png" alt="Data Master"><figcaption>Data Master</figcaption></figure>
+</div>
+</section><section class="sec" id="alur"><h2><span class="n">19.</span>Alur kerja dan tanya jawab</h2><p class="intro">Urutan pemakaian yang disarankan, dan jawaban untuk pertanyaan yang sering muncul.</p><div class="flow"><div><b>Awal</b><span>Master mengisi daftar item unit (Impor Item Unit), mencetak label QR, dan menyetujui pengguna.</span></div><div><b>Harian</b><span>Staf mencatat mutasi atau pemakaian lewat scan, atau lewat tabel di komputer.</span></div><div><b>Berkala</b><span>Buat sesi Stock Opname per inventori, hitung, lalu selesaikan.</span></div><div><b>Bila selisih</b><span>Ajukan penyesuaian; keuangan menyetujui; stok dikoreksi.</span></div><div><b>Pantau</b><span>Dashboard dan Pergerakan Stok untuk gambaran, Riwayat untuk bukti.</span></div></div><h3>Pertanyaan yang sering muncul</h3><dl class="faq"><dt>Halaman meminta saya memasang aplikasi, padahal sudah.</dt><dd>Buka dari ikon di layar utama, bukan dari browser.</dd><dt>Tombol Simpan tidak aktif.</dt><dd>Isi angkanya dulu. Bila ada pesan merah di baris itu, ikuti pesannya.</dd><dt>Sisa stok ditolak.</dt><dd>Untuk barang keluar, sisa harus lebih kecil dari stok sistem; untuk barang masuk, lebih besar.</dd><dt>Tidak bisa membuat sesi Stock Opname.</dt><dd>Sudah ada sesi yang berjalan di inventori itu. Selesaikan dulu.</dd><dt>Item tidak ada di unit saya.</dt><dd>Minta master mengisinya lewat Impor Item Unit.</dd><dt>Saya salah mencatat.</dt><dd>Catatan tidak bisa dihapus. Perbaiki lewat Penyesuaian dan tulis alasannya.</dd></dl></section></body></html>
