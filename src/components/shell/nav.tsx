@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BuildingIcon,
+  ClipboardCheckIcon,
   HistoryIcon,
   LayoutDashboardIcon,
   PackageIcon,
@@ -11,6 +12,7 @@ import {
   PanelLeftOpenIcon,
   QrCodeIcon,
   ScanLineIcon,
+  UploadIcon,
   UsersIcon,
 } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
@@ -25,9 +27,11 @@ function navItems(role: ProfileRole) {
     { href: "/stok", label: "Data Stok", icon: PackageIcon },
     { href: "/input", label: role === "manager" ? "Lihat Stok" : "Input Data", icon: ScanLineIcon },
     { href: "/riwayat", label: "Riwayat", icon: HistoryIcon },
+    { href: "/stock-opname", label: "Stock Opname", icon: ClipboardCheckIcon },
     { href: "/dashboard/labels", label: "Label QR", icon: QrCodeIcon },
     ...(role === "master"
       ? [
+          { href: "/impor-stok", label: "Impor Stok", icon: UploadIcon },
           { href: "/users", label: "Pengguna", icon: UsersIcon },
           { href: "/master-data", label: "Data Master", icon: BuildingIcon },
         ]

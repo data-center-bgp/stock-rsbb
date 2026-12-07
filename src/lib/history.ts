@@ -101,7 +101,7 @@ function orLike(q: string) {
 // Names of whoever recorded the rows. created_by points at auth.users, so
 // this is a second lookup rather than a join. Staff can read the profiles
 // of their own inventory's people (RLS); anyone else shows as "—".
-async function loadRecorders(supabase: AppSupabaseClient, ids: string[]) {
+export async function loadRecorders(supabase: AppSupabaseClient, ids: string[]) {
   const unique = [...new Set(ids)];
   if (!unique.length) return {};
   const { data } = await supabase.from("profiles").select("id, full_name, email").in("id", unique);

@@ -56,6 +56,10 @@ export default async function OpnamePage({ searchParams }: { searchParams: Promi
           <section className={`${cardClass} p-4`}>
             <OpnameItemSearch key={current.id_gudang} gudang={current.id_gudang} kind={current.kind} />
           </section>
+
+          <Link href="/stock-opname" className="text-center text-sm font-medium text-primary hover:underline">
+            Lihat sesi stock opname
+          </Link>
         </div>
       )}
     </div>
