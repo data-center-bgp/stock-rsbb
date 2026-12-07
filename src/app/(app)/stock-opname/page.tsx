@@ -10,12 +10,13 @@ import {
   type SessionSearchParams,
   type SessionSummary,
 } from "@/lib/opname-sessions";
+import { NewSessionButton } from "@/components/opname-sessions/NewSessionButton";
 import { SessionFilters } from "@/components/opname-sessions/SessionFilters";
 import { Progress, StatusBadge } from "@/components/opname-sessions/parts";
 import { SignedQty, numberFormat } from "@/components/history/parts";
 import { Pagination } from "@/components/Pagination";
-import { ChevronLeftIcon, ChevronRightIcon, ClipboardCheckIcon } from "@/components/icons";
-import { Alert, PageHeader, cardClass, primaryButtonClass } from "@/components/ui";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { Alert, PageHeader, cardClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Stock Opname — Stock RSBB" };
 
@@ -48,9 +49,11 @@ export default async function StockOpnamePage({ searchParams }: { searchParams: 
   const { supabase, user, profile } = await getSession();
   if (!user) redirect("/login");
 
-  const [result, unitsRes] = await Promise.all([
+  const [result, unitsRes, openRes] = await Promise.all([
     loadSessions(supabase, filters),
-    supabase.from("unit").select("id_gudang, nama_gudang").order("nama_gudang"),
+    supabase.from("unit").select("id_gudang, nama_gudang, kind").order("nama_gudang"),
+    // Inventories that already have a running session can't start another.
+    supabase.from("opname_session").select("id_gudang").eq("status", "in_progress"),
   ]);
   // Page past the end (stale link, or filters shrank the results).
   if (result.error?.code === "PGRST103") redirect(listHref(params, { page: "" }));
@@ -68,14 +71,15 @@ export default async function StockOpnamePage({ searchParams }: { searchParams: 
         title="Stock Opname"
         description={
           staffUnit
-            ? `Sesi stock opname di ${staffUnit}. Satu sesi per inventori per hari.`
-            : "Sesi stock opname semua inventori. Satu sesi per inventori per hari."
+            ? `Sesi stock opname di ${staffUnit}. Buat sesi dulu, lalu hitung item di dalamnya.`
+            : "Sesi stock opname semua inventori. Buat sesi dulu, lalu hitung item di dalamnya."
         }
         actions={
           canCount && (
-            <Link href="/opname" className={`${primaryButtonClass} h-10`}>
-              <ClipboardCheckIcon className="size-4" /> Mulai menghitung
-            </Link>
+            <NewSessionButton
+              units={unitsRes.data ?? []}
+              openGudangs={(openRes.data ?? []).map((s: { id_gudang: number }) => s.id_gudang)}
+            />
           )
         }
       />

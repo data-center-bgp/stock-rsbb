@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import { formatDate, formatDateTime, todayInAppZone } from "@/lib/dates";
+import { formatDate, formatDateTime } from "@/lib/dates";
 import {
   COUNT_PAGE_SIZE,
   loadCounts,
@@ -70,8 +70,6 @@ export default async function OpnameSessionPage({
   const total = counts?.total ?? missing?.total ?? 0;
   const canManage =
     profile?.role === "master" || (profile?.role === "staff" && profile.id_gudang === session.id_gudang);
-  // Counting (scan or search) always goes into today's session.
-  const isToday = session.opname_date === todayInAppZone();
 
   const [creator, completer] = await Promise.all(
     [session.created_by, session.completed_by].map(async (uid) => {
@@ -108,7 +106,7 @@ export default async function OpnameSessionPage({
         }
         actions={
           <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-start">
-            {session.status === "in_progress" && canManage && isToday && (
+            {session.status === "in_progress" && canManage && (
               <Link href={`/opname?gudang=${session.id_gudang}`} className={`${primaryButtonClass} h-10`}>
                 <ClipboardCheckIcon className="size-4" /> Lanjut menghitung
               </Link>
@@ -124,7 +122,7 @@ export default async function OpnameSessionPage({
         <div className="mb-4">
           <Alert tone="success">
             Sesi ini sudah selesai dan tidak menerima hitungan baru.
-            {canManage && isToday && " Buka kembali jika perlu menambah hitungan."}
+            {canManage && " Buka kembali jika perlu menambah hitungan, atau buat sesi baru dari daftar sesi."}
           </Alert>
         </div>
       )}

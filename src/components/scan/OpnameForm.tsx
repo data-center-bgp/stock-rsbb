@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ensureOpnameSession } from "@/lib/opname";
+import { NO_OPEN_SESSION, findOpenSession } from "@/lib/opname";
 import { OPNAME_HOME, scanHref } from "@/lib/input-mode";
 import { ScanLineIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
 import { Alert, fieldClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui";
@@ -54,7 +54,9 @@ export function OpnameForm({
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Sesi login sudah habis, silakan masuk kembali.");
 
-      const sessionId = await ensureOpnameSession(supabase, inventory.id_gudang, user.id);
+      const session = await findOpenSession(supabase, inventory.id_gudang);
+      if (!session) throw new Error(NO_OPEN_SESSION);
+      const sessionId = session.id;
 
       const { error } = await supabase.from("opname_count").insert({
         id_opname_count: crypto.randomUUID(),

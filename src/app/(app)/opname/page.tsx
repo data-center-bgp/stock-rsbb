@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
+import { formatDate } from "@/lib/dates";
 import { scanHref } from "@/lib/input-mode";
 import { GudangPicker } from "@/components/opname/GudangPicker";
 import { OpnameItemSearch } from "@/components/opname/OpnameItemSearch";
-import { ChevronLeftIcon, ScanLineIcon } from "@/components/icons";
+import { ChevronLeftIcon, ChevronRightIcon, ClipboardCheckIcon, ScanLineIcon } from "@/components/icons";
 import { Alert, PageHeader, cardClass, primaryButtonClass } from "@/components/ui";
 import type { Unit } from "@/lib/types";
 
@@ -29,6 +30,19 @@ export default async function OpnamePage({ searchParams }: { searchParams: Promi
     current = gudangs.find((g) => String(g.id_gudang) === gudangParam) ?? gudangs[0] ?? null;
   }
 
+  // Counting goes into the inventory's running session, which is started on
+  // the Stock Opname page (0016); without one there is nothing to count into.
+  const open = current
+    ? (
+        await supabase
+          .from("opname_session_summary")
+          .select("id_opname_session, opname_date, items_counted, items_total")
+          .eq("id_gudang", current.id_gudang)
+          .eq("status", "in_progress")
+          .maybeSingle()
+      ).data
+    : null;
+
   return (
     <div className="mx-auto w-full max-w-lg">
       <Link href="/input" className="-mt-2 mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
@@ -45,17 +59,44 @@ export default async function OpnamePage({ searchParams }: { searchParams: Promi
         <div className="flex flex-col gap-4">
           {profile.role === "master" && <GudangPicker gudangs={gudangs} value={current.id_gudang} />}
 
-          <Link href={scanHref("opname")} className={`${primaryButtonClass} w-full`}>
-            <ScanLineIcon className="size-4" /> Scan label QR
-          </Link>
+          {!open ? (
+            <>
+              <Alert tone="warning">
+                Belum ada sesi stock opname yang berjalan di {current.nama_gudang}. Buat sesi dulu, lalu kembali ke sini
+                untuk menghitung.
+              </Alert>
+              <Link href="/stock-opname" className={`${primaryButtonClass} w-full`}>
+                <ClipboardCheckIcon className="size-4" /> Buat sesi di Stock Opname
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href={`/stock-opname/${open.id_opname_session}`}
+                className={`${cardClass} flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:border-primary/40`}
+              >
+                <span>
+                  <span className="block font-medium">Sesi berjalan · {formatDate(open.opname_date)}</span>
+                  <span className="text-muted">
+                    {open.items_counted} dari {open.items_total} item dihitung
+                  </span>
+                </span>
+                <ChevronRightIcon className="size-4 shrink-0 text-muted" />
+              </Link>
 
-          <div className="flex items-center gap-3 text-xs text-muted">
-            <span className="h-px flex-1 bg-border" /> atau cari item <span className="h-px flex-1 bg-border" />
-          </div>
+              <Link href={scanHref("opname")} className={`${primaryButtonClass} w-full`}>
+                <ScanLineIcon className="size-4" /> Scan label QR
+              </Link>
 
-          <section className={`${cardClass} p-4`}>
-            <OpnameItemSearch key={current.id_gudang} gudang={current.id_gudang} kind={current.kind} />
-          </section>
+              <div className="flex items-center gap-3 text-xs text-muted">
+                <span className="h-px flex-1 bg-border" /> atau cari item <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <section className={`${cardClass} p-4`}>
+                <OpnameItemSearch key={current.id_gudang} gudang={current.id_gudang} kind={current.kind} />
+              </section>
+            </>
+          )}
 
           <Link href="/stock-opname" className="text-center text-sm font-medium text-primary hover:underline">
             Lihat sesi stock opname

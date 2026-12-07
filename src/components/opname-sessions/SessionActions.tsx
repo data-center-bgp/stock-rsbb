@@ -64,7 +64,7 @@ export function SessionActions({ id, status, inventori, uncounted }: Props) {
               Selesaikan sesi ini?
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Sesi di {inventori} ditutup dan tidak bisa menerima hitungan baru. Anda bisa membukanya kembali kapan saja.
+              Sesi di {inventori} ditutup dan tidak bisa menerima hitungan baru. Setelah ini Anda bisa membuat sesi baru, atau membuka sesi ini kembali selama tidak ada sesi lain yang berjalan.
             </p>
           </div>
           {uncounted > 0 && (
