@@ -12,6 +12,7 @@ import {
   type DetailFilters,
 } from "@/lib/opname-sessions";
 import { SessionActions } from "@/components/opname-sessions/SessionActions";
+import { UncountedRows, type CountableRow } from "@/components/opname-sessions/UncountedRows";
 import { Progress, StatusBadge } from "@/components/opname-sessions/parts";
 import { SignedQty, numberFormat } from "@/components/history/parts";
 import { Pagination } from "@/components/Pagination";
@@ -66,10 +67,28 @@ export default async function OpnameSessionPage({
     filters.tab === "belum" ? loadUncounted(supabase, id, filters) : null,
   ]);
   const names = { ...counts?.names };
-  const firstError = counts?.error ?? missing?.error;
-  const total = counts?.total ?? missing?.total ?? 0;
   const canManage =
     profile?.role === "master" || (profile?.role === "staff" && profile.id_gudang === session.id_gudang);
+  const canCount = canManage && session.status === "in_progress";
+
+  // A unit's item with nothing recorded yet takes its first count as the starting stock
+  // (no selisih), so those rows are marked; the count itself is decided by the database.
+  let uncountedRows: CountableRow[] = [];
+  if (missing && session.kind === "unit") {
+    const ids = missing.rows.map((r) => r.id_inventory);
+    const [seenCounts, seenMoves] = ids.length
+      ? await Promise.all([
+          supabase.from("opname_count").select("id_inventory").in("id_inventory", ids),
+          supabase.from("stock_transaction").select("id_inventory").in("id_inventory", ids),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const recorded = new Set([...(seenCounts.data ?? []), ...(seenMoves.data ?? [])].map((r) => r.id_inventory));
+    uncountedRows = missing.rows.map((r) => ({ ...r, first: !recorded.has(r.id_inventory) }));
+  } else if (missing) {
+    uncountedRows = missing.rows.map((r) => ({ ...r, first: false }));
+  }
+  const firstError = counts?.error ?? missing?.error;
+  const total = counts?.total ?? missing?.total ?? 0;
 
   const [creator, completer] = await Promise.all(
     [session.created_by, session.completed_by].map(async (uid) => {
@@ -254,27 +273,12 @@ export default async function OpnameSessionPage({
             </table>
           )}
           {missing && (
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-surface-muted text-xs text-muted">
-                <tr>
-                  <th className="px-5 py-2.5 font-medium">Item</th>
-                  <th className="px-3 py-2.5 font-medium">Lokasi</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Stok sistem</th>
-                </tr>
-              </thead>
-              <tbody>
-                {missing.rows.map((r) => (
-                  <tr key={r.id_inventory} className="border-t border-border">
-                    <td className="px-5 py-3 font-medium">{r.item_nama}</td>
-                    <td className="px-3 py-3 text-muted">{r.nama_lokasi ?? "—"}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">
-                      {numberFormat.format(r.current_qty)}
-                      <span className="ml-1 text-xs text-muted">{r.satuan_jual}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <UncountedRows
+              sessionId={id}
+              rows={uncountedRows}
+              isUnit={session.kind === "unit"}
+              canCount={canCount}
+            />
           )}
         </div>
 
