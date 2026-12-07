@@ -14,7 +14,7 @@ async function main() {
     process.exit(1);
   }
 
-  const supabase = createClient(url, serviceKey, { db: { schema: "stock_rsbb" } });
+  const supabase = createClient(url, serviceKey, { db: { schema: process.env.NEXT_PUBLIC_DB_SCHEMA || "stock_rsbb" } });
 
   for (const table of ["producer", "item", "unit", "location", "inventory"]) {
     const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true });

@@ -36,7 +36,7 @@ async function main() {
     process.exit(1);
   }
 
-  const supabase = createClient(url, serviceKey, { db: { schema: "stock_rsbb" } });
+  const supabase = createClient(url, serviceKey, { db: { schema: process.env.NEXT_PUBLIC_DB_SCHEMA || "stock_rsbb" } });
 
   console.log(`Reading ${filePath} ...`);
   const catalogRows = await readSourceRows(filePath, REFERENCE_SHEET);

@@ -18,6 +18,7 @@ https://claude.ai/artifact/KnPDEWNnH3jULDxhCey3iZ
 
 1. Create a Supabase project, then run everything in `supabase/migrations/` against it, in order (SQL editor, or `supabase db push` once you've `supabase link`ed). Tables live in a `stock_rsbb` schema, not `public`.
 2. In the dashboard: **Project Settings → Data API → Exposed schemas**, add `stock_rsbb` (then reload the schema cache). Without this the API can't see the schema even though the migration ran fine.
+   The hospital's project uses the schema name `stock` instead: it was moved with `scripts/migrate-supabase.mjs` (which renames it), and the app is pointed at it with `NEXT_PUBLIC_DB_SCHEMA=stock`. The files in `supabase/migrations/` still say `stock_rsbb`; replace it with `stock` when running a new migration there.
 3. Copy `.env.local.example` to `.env.local` and fill in the project URL + anon key. (The service role key in there is only needed for the import script below, not for running the app.)
 4. `npm install`
 5. `npm run dev`
