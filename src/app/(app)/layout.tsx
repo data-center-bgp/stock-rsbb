@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, ROLE_LABELS } from "@/lib/session";
+import { MUST_CHANGE_PASSWORD } from "@/lib/passwords";
 import { formatLongDate } from "@/lib/dates";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -12,6 +13,8 @@ import { cardClass } from "@/components/ui";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await getSession();
   if (!user) redirect("/login");
+  // Signed in with a one-time password from a master: must choose their own before using the app.
+  if (user.app_metadata?.[MUST_CHANGE_PASSWORD] === true) redirect("/ganti-password");
 
   const email = user.email ?? "";
 

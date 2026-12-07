@@ -1,0 +1,76 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { MUST_CHANGE_PASSWORD, generateOneTimePassword, normalizeEmail } from "@/lib/passwords";
+
+type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+
+// The database can't police these: they go through the service role. So every action here
+// checks, on the server, that the caller is a master and that the target is someone else.
+async function requireMasterFor(userId: string): Promise<Result<{ callerId: string }>> {
+  const { user, profile } = await getSession();
+  if (!user || profile?.role !== "master") return { ok: false, error: "Hanya master yang dapat mengelola akun pengguna." };
+  if (user.id === userId) return { ok: false, error: "Akun Anda sendiri tidak bisa diubah dari sini." };
+  return { ok: true, callerId: user.id };
+}
+
+async function targetExists(admin: ReturnType<typeof createAdminClient>, userId: string) {
+  const { data } = await admin.from("profiles").select("id").eq("id", userId).maybeSingle();
+  return Boolean(data);
+}
+
+/** Changes the address a person signs in with. Takes effect at once, without a confirmation email. */
+export async function changeUserEmail(userId: string, newEmail: string): Promise<Result<{ email: string }>> {
+  const guard = await requireMasterFor(userId);
+  if (!guard.ok) return guard;
+
+  const email = normalizeEmail(newEmail);
+  if (!email) return { ok: false, error: "Alamat email tidak valid." };
+
+  try {
+    const admin = createAdminClient();
+    if (!(await targetExists(admin, userId))) return { ok: false, error: "Pengguna tidak ditemukan." };
+
+    const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+    if (error) {
+      const taken = error.code === "email_exists" || /already|registered|exists/i.test(error.message);
+      return { ok: false, error: taken ? "Email itu sudah dipakai akun lain." : `Gagal mengubah email: ${error.message}` };
+    }
+
+    // The app shows the copy kept in profiles.
+    const { error: profileError } = await admin.from("profiles").update({ email }).eq("id", userId);
+    if (profileError) return { ok: false, error: `Email login sudah berubah, tapi daftar pengguna gagal diperbarui: ${profileError.message}` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Terjadi kesalahan." };
+  }
+
+  revalidatePath("/users");
+  return { ok: true, email };
+}
+
+/**
+ * Replaces the password with a one-time one and requires a new password at the next sign-in.
+ * The password is returned once, for the master to hand over; it is not stored anywhere readable.
+ */
+export async function resetUserPassword(userId: string): Promise<Result<{ password: string }>> {
+  const guard = await requireMasterFor(userId);
+  if (!guard.ok) return guard;
+
+  const password = generateOneTimePassword();
+  try {
+    const admin = createAdminClient();
+    if (!(await targetExists(admin, userId))) return { ok: false, error: "Pengguna tidak ditemukan." };
+
+    const { error } = await admin.auth.admin.updateUserById(userId, {
+      password,
+      app_metadata: { [MUST_CHANGE_PASSWORD]: true },
+    });
+    if (error) return { ok: false, error: `Gagal mereset password: ${error.message}` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Terjadi kesalahan." };
+  }
+
+  return { ok: true, password };
+}

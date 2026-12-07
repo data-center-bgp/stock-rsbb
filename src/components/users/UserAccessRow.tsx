@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { SpinnerIcon } from "@/components/icons";
 import { Alert, fieldClass, primaryButtonClass } from "@/components/ui";
+import { ManageAccount } from "@/components/users/ManageAccount";
 import type { ProfileRole } from "@/lib/types";
 
 export type ManagedUser = {
@@ -129,14 +130,17 @@ export function UserAccessRow({ user, units, isSelf }: { user: ManagedUser; unit
         {isSelf ? (
           <span className="text-center text-xs text-muted md:w-24">Ubah lewat SQL</span>
         ) : (
-          <button
-            type="button"
-            onClick={save}
-            disabled={!dirty || missingUnit || status === "saving"}
-            className={`${primaryButtonClass} h-10 md:w-24`}
-          >
-            {status === "saving" ? <SpinnerIcon className="size-4" /> : "Simpan"}
-          </button>
+          <div className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={save}
+              disabled={!dirty || missingUnit || status === "saving"}
+              className={`${primaryButtonClass} h-10 md:w-24`}
+            >
+              {status === "saving" ? <SpinnerIcon className="size-4" /> : "Simpan"}
+            </button>
+            <ManageAccount key={user.email} userId={user.id} email={user.email} label={user.full_name?.trim() || user.email} />
+          </div>
         )}
       </div>
 

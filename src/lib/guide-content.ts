@@ -117,7 +117,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Di HP atau tablet, aplikasi harus dipasang dulu. Ketuk <b>Pasang Stock RSBB</b>.",
       "Android (Chrome): ikuti kotak pemasangan yang muncul. Bila tidak muncul, buka menu browser lalu pilih <b>Instal aplikasi</b>.",
       "iPhone (harus Safari): ketuk <b>Pasang Stock RSBB</b> untuk membuka menu Bagikan, pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.",
-      "Tutup browser, lalu buka Stock RSBB dari ikon di layar utama. Aplikasi hanya bisa dipakai dari ikon itu."
+      "Tutup browser, lalu buka Stock RSBB dari ikon di layar utama. Aplikasi hanya bisa dipakai dari ikon itu.",
+      "Bila Anda masuk dengan password sementara dari master, aplikasi meminta Anda membuat <b>password baru</b> (minimal 8 karakter) sebelum bisa dipakai. Setelah itu, pakai password baru Anda untuk masuk."
     ],
     "notes": [
       "Komputer tidak perlu memasang apa pun; cukup pakai browser.",
@@ -1222,10 +1223,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "steps": [
       "Akun baru dibuat admin di Supabase (Authentication, lalu Users). Setelah orangnya masuk ke Stock RSBB satu kali, akunnya muncul di daftar ini dengan status <b>Belum disetujui</b>.",
       "Isi <b>Nama</b>, pilih <b>Peran</b> (Staf, Manajer, Keuangan, atau Master), dan pilih <b>Inventori</b> untuk staf.",
-      "Tekan <b>Simpan</b> pada baris pengguna itu."
+      "Tekan <b>Simpan</b> pada baris pengguna itu.",
+      "Untuk mengubah email login atau mereset password, tekan <b>Kelola akun</b> pada baris itu. Di jendela yang terbuka, isi email baru lalu tekan <b>Simpan email</b>, atau tekan <b>Buat password sementara</b> lalu <b>Ya, reset</b>.",
+      "Password sementara tampil <b>satu kali</b>. Salin dan berikan ke orangnya. Saat masuk dengan password itu, ia diminta membuat password baru sendiri, dan password baru itu dipakai seterusnya sampai ia meminta reset lagi."
     ],
     "notes": [
-      "Akun master sendiri diubah lewat SQL, bukan dari halaman ini.",
+      "Akun master sendiri tidak bisa diubah emailnya atau direset passwordnya dari halaman ini.",
+      "Password lama langsung tidak berlaku setelah direset. Bila password sementara hilang, buat yang baru.",
+      "Akun master sendiri diubah peran dan inventorinya lewat SQL, bukan dari halaman ini.",
       "Contoh alamat email pada gambar diganti agar tidak menampilkan akun asli."
     ],
     "table": null,
