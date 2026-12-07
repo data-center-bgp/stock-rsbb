@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { numberFormat } from "@/components/history/parts";
 import { fieldClass } from "@/components/ui";
+import { resolveEntry, type EntryMode } from "@/lib/quantity-entry";
 
-type Mode = "jumlah" | "sisa";
+type Mode = EntryMode;
 
 /**
  * The amount of a Mutasi or Pemakaian, entered either as the quantity moved or
@@ -17,31 +18,7 @@ type Mode = "jumlah" | "sisa";
 export function useQuantityEntry(current: number, direction: "in" | "out" | null, initial = "") {
   const [mode, setMode] = useState<Mode>("jumlah");
   const [text, setText] = useState(initial);
-
-  let quantity = Number(text);
-  let problem: string | null = null;
-  let after: number | null = null;
-
-  if (mode === "jumlah") {
-    if (direction && Number.isInteger(quantity) && quantity > 0) after = current + (direction === "in" ? quantity : -quantity);
-  } else {
-    const remaining = Number(text);
-    quantity = NaN;
-    if (text.trim() === "") problem = "Isi sisa stok.";
-    else if (!Number.isInteger(remaining) || remaining < 0) problem = "Sisa stok harus bilangan bulat 0 atau lebih.";
-    else if (direction) {
-      const moved = direction === "out" ? current - remaining : remaining - current;
-      if (moved <= 0) {
-        problem =
-          direction === "out"
-            ? `Sisa stok harus lebih kecil dari stok sistem (${numberFormat.format(current)}) untuk barang keluar.`
-            : `Sisa stok harus lebih besar dari stok sistem (${numberFormat.format(current)}) untuk barang masuk.`;
-      } else {
-        quantity = moved;
-        after = remaining;
-      }
-    }
-  }
+  const { quantity, problem, after } = resolveEntry(mode, text, current, direction);
 
   return {
     mode,

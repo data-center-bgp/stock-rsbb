@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSession, isUnitStaff } from "@/lib/session";
 import { OPNAME_HOME, USAGE_HOME, scanHref } from "@/lib/input-mode";
-import { ArrowLeftRightIcon, ArrowRightIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon, SlidersIcon } from "@/components/icons";
+import { ArrowLeftRightIcon, ArrowRightIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon, SlidersIcon, TableIcon } from "@/components/icons";
 import { PageHeader, cardClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Input Data — Stock RSBB" };
@@ -74,6 +74,16 @@ export default async function InputPage() {
                 description="Catat barang masuk (penerimaan, retur dari unit) dan keluar (pengiriman, retur, pemusnahan)."
               />
             )}
+            {/* Typing many rows in a table is a computer thing; phones scan instead. */}
+            <div className="hidden lg:block">
+              <ModeCard
+                href="/mutasi"
+                icon={<TableIcon className="size-7" />}
+                tone="bg-primary/12 text-primary"
+                title={unitStaff ? "Pemakaian dari Tabel" : "Mutasi dari Tabel"}
+                description="Isi banyak item sekaligus di komputer: ketik jumlah atau sisa stok, perubahannya langsung terlihat."
+              />
+            </div>
             <ModeCard
               href={OPNAME_HOME}
               icon={<ClipboardCheckIcon className="size-7" />}

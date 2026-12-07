@@ -386,3 +386,14 @@ export function SpinnerIcon({ className = "size-4", ...props }: IconProps) {
     </Icon>
   );
 }
+
+export function TableIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M3 15h18" />
+      <path d="M9 10v10" />
+    </Icon>
+  );
+}

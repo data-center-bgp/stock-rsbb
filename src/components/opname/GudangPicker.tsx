@@ -6,7 +6,7 @@ import { SearchSelect } from "@/components/SearchSelect";
 type Gudang = { id_gudang: number; nama_gudang: string; kind: string };
 
 // Masters count in any inventory: pick which one (kept in the URL).
-export function GudangPicker({ gudangs, value }: { gudangs: Gudang[]; value: number }) {
+export function GudangPicker({ gudangs, value, basePath = "/opname" }: { gudangs: Gudang[]; value: number; basePath?: string }) {
   const router = useRouter();
   return (
     <div className="flex flex-col gap-1.5">
@@ -16,7 +16,7 @@ export function GudangPicker({ gudangs, value }: { gudangs: Gudang[]; value: num
       <SearchSelect
         id="gudang"
         value={String(value)}
-        onChange={(v) => router.replace(`/opname?gudang=${v}`)}
+        onChange={(v) => router.replace(`${basePath}?gudang=${v}`)}
         placeholder="Pilih inventori..."
         options={gudangs.map((g) => ({
           value: String(g.id_gudang),
