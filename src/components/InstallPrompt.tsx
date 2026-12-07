@@ -64,10 +64,11 @@ const STEPS = [
 export function InstallPrompt() {
   const [gate, setGate] = useState(false);
   const [banner, setBanner] = useState(false);
-  const [canInstall, setCanInstall] = useState(false);
   const [done, setDone] = useState(false);
   const [browser, setBrowser] = useState<Browser>("other");
   const [busy, setBusy] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const deferred = useRef<InstallEvent | null>(null);
 
   useEffect(() => {
@@ -75,13 +76,11 @@ export function InstallPrompt() {
     const onPrompt = (event: Event) => {
       event.preventDefault(); // keep the browser's own mini-bar away; ours is the prompt
       deferred.current = event as InstallEvent;
-      setCanInstall(true);
       if (!document.documentElement.hasAttribute("data-install-gate") && !snoozed()) setBanner(true);
     };
     const onInstalled = () => {
       deferred.current = null;
-      setCanInstall(false);
-      setBanner(false);
+        setBanner(false);
       setDone(true);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -110,27 +109,61 @@ export function InstallPrompt() {
     setBanner(false);
   }
 
+  // One button for every phone. Chrome and Edge install straight away. Safari
+  // on iPhone has no install call, so the button opens the share sheet (which
+  // holds "Tambahkan ke Layar Utama") and the steps stay visible under it.
   async function install() {
     const event = deferred.current;
-    if (!event) return;
-    setBusy(true);
-    try {
-      // Single use: drop it before waiting for the answer.
-      deferred.current = null;
-      setCanInstall(false);
-      await event.prompt();
-      const { outcome } = await event.userChoice;
-      if (outcome === "accepted") {
+    setNote(null);
+    if (event) {
+      setBusy(true);
+      try {
+        // Single use: drop it before waiting for the answer.
+        deferred.current = null;
+            await event.prompt();
+        const { outcome } = await event.userChoice;
+        if (outcome === "accepted") {
+          setDone(true);
+          setBanner(false);
+        } else if (gate) {
+          // Chrome only offers the prompt again after a while: fall back to its menu.
+          setHelp(true);
+        } else snooze();
+      } catch {
+        // Cancelled or refused.
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    const nav = navigator as Navigator & { install?: () => Promise<unknown> };
+    if (typeof nav.install === "function") {
+      setBusy(true);
+      try {
+        await nav.install();
         setDone(true);
-        setBanner(false);
-      } else if (gate) {
-        // Chrome only offers the prompt again after a while: fall back to its menu.
-        setCanInstall(false);
-      } else snooze();
-    } catch {
-      // Cancelled or refused.
-    } finally {
-      setBusy(false);
+        return;
+      } catch {
+        // Not allowed here: show the manual steps below.
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    setHelp(true);
+    const url = location.origin;
+    if (browser === "ios-safari" || browser === "ios-other") {
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "Stock RSBB", url });
+        } else if (browser === "ios-other") {
+          await navigator.clipboard.writeText(url);
+          setNote("Tautan disalin. Tempel di Safari.");
+        }
+      } catch {
+        // The share sheet was closed.
+      }
     }
   }
 
@@ -166,10 +199,14 @@ export function InstallPrompt() {
           </div>
 
           {!done && gate && (
-            <div className={`${cardClass} flex w-full flex-col gap-3 p-4 text-left`}>
-              {canInstall ? (
-                installButton
-              ) : browser === "ios-safari" ? (
+            <div className={`${cardClass} flex w-full flex-col gap-4 p-4 text-left`}>
+              {installButton}
+              {note && (
+                <p role="status" className="text-center text-sm text-muted">
+                  {note}
+                </p>
+              )}
+              {browser === "ios-safari" ? (
                 <ol className="flex flex-col gap-2.5 text-sm">
                   {STEPS.map((step, i) => (
                     <li key={step} className="flex gap-3">
@@ -180,21 +217,21 @@ export function InstallPrompt() {
                     </li>
                   ))}
                 </ol>
-              ) : browser === "ios-other" ? (
+              ) : help && browser === "ios-other" ? (
                 <p className="text-sm">
                   Buka tautan ini di <strong>Safari</strong>, lalu pasang lewat tombol Bagikan &gt; Tambahkan ke Layar Utama.
                 </p>
-              ) : browser === "in-app" ? (
+              ) : help && browser === "in-app" ? (
                 <p className="text-sm">
                   Halaman ini terbuka di dalam aplikasi lain. Buka tautannya di <strong>Chrome</strong> (Android) atau{" "}
                   <strong>Safari</strong> (iPhone), lalu pasang dari sana.
                 </p>
-              ) : (
+              ) : help && browser === "other" ? (
                 <p className="text-sm">
                   Buka menu browser (tiga titik di pojok), lalu pilih <strong>Instal aplikasi</strong> atau{" "}
                   <strong>Tambahkan ke layar utama</strong>. Gunakan Chrome jika pilihan itu tidak ada.
                 </p>
-              )}
+              ) : null}
             </div>
           )}
         </div>
