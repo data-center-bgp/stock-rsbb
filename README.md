@@ -9,7 +9,7 @@ https://claude.ai/artifact/KnPDEWNnH3jULDxhCey3iZ
 
 ## Stack
 
-- Next.js (App Router) + Tailwind, PWA via Serwist (`src/app/sw.ts`, wired in `next.config.ts`)
+- Next.js (App Router) + Tailwind, PWA via Serwist (`src/app/sw.ts`, wired in `next.config.ts`). On phones and tablets the app must be installed first: until it is opened from the home screen, `InstallPrompt` shows a full-screen "Pasang aplikasi dulu" gate (production only; set `NEXT_PUBLIC_REQUIRE_PWA=false` and rebuild to switch it off, or `=true` to try it in `next dev`). Computers get an optional install banner instead.
 - Supabase: Postgres + Auth (`src/lib/supabase/client.ts` for the browser, `server.ts` for server components) — both are pinned to the `stock_rsbb` schema via `db: { schema: "stock_rsbb" }`, so `.from("item")` etc. resolve there instead of `public`
 - Offline queue for mobile input: Dexie/IndexedDB (`src/lib/offline/db.ts`), flushed on reconnect (`src/lib/offline/sync.ts`)
 - QR: `qrcode` to generate labels (`/dashboard/labels`), `html5-qrcode` for the camera scanner (`/scan`)
@@ -39,6 +39,8 @@ Production runs on the company VPS (Node + PM2 behind Nginx, HTTPS via Let's Enc
 - `src/app/(app)/scan` — mobile camera scanner (`src/components/scan/QrScanner.tsx`, `html5-qrcode`); on a successful decode, routes to `/i/[token]`.
 - `src/app/(app)/i/[token]` — the QR-scan landing page: resolves an `Inventory` row by its `qr_token` (from Supabase online, from the Dexie cache offline), then shows either the daily stock-transaction form or the stock-opname count form.
 - `src/app/(app)/dashboard` — summary cards (total items, out of stock, today's mutasi, today's opname variances); each links to the list behind it.
+- `src/components/dashboard/MovementTable.tsx`, `src/lib/movement.ts` — **Pergerakan Stok** on the dashboard: per item, the plus and minus of Mutasi, Stock Opname selisih and approved Penyesuaian combined, next to the current stock, for the last 3 / 7 / 14 days or this month. Reads `stock_rsbb.movement_summary()` (`supabase/migrations/0020_movement_summary.sql`, `security invoker`, so RLS still decides what each role sees); run it in the SQL editor before using the table.
+- `src/app/(app)/impor-item` — master-only **Impor Item Unit**: fills the (initially empty) item list of hospital units from an .xlsx/.csv with columns Inventori, Barang, ID Barang and an optional Stok Awal. The file is checked row by row first and nothing is saved while any row is wrong; items already in a unit are skipped, so the same file can be uploaded twice. It inserts into `inventory` directly (no migration), and `quantity_awal` seeds the stock. Planning logic is in `src/lib/unit-items.ts`.
 - `src/app/(app)/stok` — Data Stok: the stock table (search, status/inventory filters, paging via URL params).
 - `src/app/(app)/dashboard/labels` — pick a unit, print its items' QR labels. The QR images are generated in the browser (`src/components/QrLabelGrid.tsx` + `src/lib/qr.ts`), encoding whatever origin the page was opened on.
 - `src/components/ui.tsx` — shared input/button/card/alert styles; theme tokens live in `src/app/globals.css` (light/dark via a `dark` class on `<html>`).

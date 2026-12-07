@@ -156,4 +156,5 @@ it builds, so run it outside working hours.
 | 413 when importing in Data Master | `client_max_body_size` in the Nginx file |
 | Import fails with "Invalid Server Actions request" | Nginx isn't passing `Host` / `X-Forwarded-Host` (see the Nginx file) |
 | Login works but pages show "Gagal memuat data" | The `.env.local` values; rebuild after changing them |
+| Staff on a phone can't get past "Pasang aplikasi dulu" | They must install the app (Chrome menu > Instal aplikasi, or Safari Share > Tambahkan ke Layar Utama) and open it from the home screen. In an emergency add `NEXT_PUBLIC_REQUIRE_PWA=false` to `.env.local` and rebuild to switch the gate off |
 | Anything else from Nginx | `sudo tail -n 50 /var/log/nginx/error.log` |

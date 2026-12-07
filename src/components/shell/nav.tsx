@@ -34,6 +34,7 @@ function navItems(role: ProfileRole) {
     ...(role === "master"
       ? [
           { href: "/impor-stok", label: "Impor Stok", icon: UploadIcon },
+          { href: "/impor-item", label: "Impor Item Unit", icon: UploadIcon },
           { href: "/users", label: "Pengguna", icon: UsersIcon },
           { href: "/master-data", label: "Data Master", icon: BuildingIcon },
         ]

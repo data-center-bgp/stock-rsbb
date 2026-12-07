@@ -127,3 +127,23 @@ body {
     width: 100%;
   }
 }
+
+/* The "install the app first" gate (InstallPrompt): shown only when the inline
+   script in the root layout marked <html> before first paint. */
+#install-gate {
+  display: none;
+}
+html[data-install-gate] #install-gate {
+  display: flex;
+}
+
+/* Printing (the QR labels): white paper whatever the theme, small margins. */
+@page {
+  margin: 10mm;
+}
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

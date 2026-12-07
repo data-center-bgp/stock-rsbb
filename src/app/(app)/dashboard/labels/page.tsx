@@ -60,22 +60,35 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const [{ data, error }, { data: unitRow }] = await Promise.all([
-    supabase
-      .from("inventory")
-      .select("id_inventory, qr_token, item:id_barang(nama, satuan_jual), location:id_lokasi(nama_lokasi)")
-      .eq("id_gudang", unit)
-      .order("id_inventory"),
+  // The API returns at most 1000 rows a request: read an inventory with more
+  // items in pages, or its labels would stop at 1000 without saying so.
+  const PAGE = 1000;
+  const loadInventory = async () => {
+    const rows: InventoryRow[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from("inventory")
+        .select("id_inventory, qr_token, item:id_barang(nama, satuan_jual), location:id_lokasi(nama_lokasi)")
+        .eq("id_gudang", unit)
+        .order("id_inventory")
+        .range(from, from + PAGE - 1);
+      if (error) return { rows, error };
+      rows.push(...((data ?? []) as unknown as InventoryRow[]));
+      if ((data?.length ?? 0) < PAGE) return { rows, error: null };
+    }
+  };
+  const [{ rows: inventory, error }, { data: unitRow }] = await Promise.all([
+    loadInventory(),
     supabase.from("unit").select("nama_gudang").eq("id_gudang", unit).maybeSingle(),
   ]);
 
-  const inventory = (data ?? []) as unknown as InventoryRow[];
   const labels: QrLabel[] = inventory.map((row) => ({
     id: row.id_inventory,
     token: row.qr_token,
     nama: row.item?.nama ?? "",
     lokasi: row.location?.nama_lokasi ?? "",
     satuan: row.item?.satuan_jual ?? "",
+    gudang: unitRow?.nama_gudang ?? "",
   }));
 
   return (
@@ -87,7 +100,7 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
         <PageHeader
           title={unitRow?.nama_gudang ?? "Label QR"}
           description={`${numberFormat.format(labels.length)} label QR — satu per item di lokasinya.`}
-          actions={labels.length > 0 ? <PrintButton /> : undefined}
+          actions={labels.length > 0 ? <PrintButton waitForLabels /> : undefined}
         />
       </div>
 

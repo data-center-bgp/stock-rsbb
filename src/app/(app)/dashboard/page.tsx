@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getSession } from "@/lib/session";
 import { todayInAppZone } from "@/lib/dates";
+import { loadMovement, parseMovementFilters, type MovementSearchParams } from "@/lib/movement";
+import { MovementTable } from "@/components/dashboard/MovementTable";
 import { DesktopOnly } from "@/components/shell/DesktopOnly";
 import {
   ArrowLeftRightIcon,
@@ -45,13 +48,17 @@ function StatCard({
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<MovementSearchParams> }) {
+  const params = await searchParams;
   const { supabase, profile } = await getSession();
   // Staff only ever get their own unit's rows back (RLS); say so in the copy.
   const staffUnit = profile?.role === "staff" ? (profile.unit?.nama_gudang ?? "inventori Anda") : null;
   const today = todayInAppZone();
+  const filters = parseMovementFilters(params, today);
 
-  const [totalRes, outRes, txRes, varianceRes] = await Promise.all([
+  const [movement, unitsRes, totalRes, outRes, txRes, varianceRes] = await Promise.all([
+    loadMovement(supabase, filters),
+    supabase.from("unit").select("id_gudang, nama_gudang").order("nama_gudang"),
     supabase.from("inventory").select("id_inventory", { count: "exact", head: true }),
     supabase.from("inventory").select("id_inventory", { count: "exact", head: true }).lte("current_qty", 0),
     supabase
@@ -64,6 +71,12 @@ export default async function DashboardPage() {
       .eq("opname_session.opname_date", today)
       .neq("selisih", 0),
   ]);
+
+  // A stale link to a page past the end (filters shrank the list).
+  if (filters.page > 1 && !movement.rows.length && !movement.error) {
+    const back = new URLSearchParams(Object.entries({ ...params, page: "" }).filter((e): e is [string, string] => Boolean(e[1])));
+    redirect(back.size ? `/dashboard?${back}` : "/dashboard");
+  }
 
   return (
     <DesktopOnly>
@@ -106,6 +119,15 @@ export default async function DashboardPage() {
           value={varianceRes.count}
         />
       </div>
+
+      <MovementTable
+        params={params}
+        filters={filters}
+        rows={movement.rows}
+        total={movement.total}
+        error={movement.error}
+        units={unitsRes.data ?? []}
+      />
     </DesktopOnly>
   );
 }

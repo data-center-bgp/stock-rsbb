@@ -16,8 +16,9 @@ export function DesktopOnly({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="hidden lg:block">{children}</div>
-      <p className="flex items-center justify-center gap-2 py-24 text-sm text-muted lg:hidden">
+      {/* print: a page is narrower than lg, but it must print the content, not the spinner. */}
+      <div className="hidden lg:block print:block">{children}</div>
+      <p className="flex items-center justify-center gap-2 py-24 text-sm text-muted lg:hidden print:hidden">
         <SpinnerIcon className="size-4" /> Membuka Input Data...
       </p>
     </>
