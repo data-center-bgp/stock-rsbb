@@ -52,7 +52,9 @@ export type StockTransactionType =
   | "out_disposal" // Pemusnahan: date + quantity only
   | "out_usage" // Pemakaian (unit): date + quantity only
   | "in_pharmacy_delivery" // Penerimaan dari Farmasi (unit), automatic
-  | "out_pharmacy_return"; // Retur ke Farmasi (unit), automatic
+  | "out_pharmacy_return" // Retur ke Farmasi (unit), automatic
+  | "in_adjustment" // Penyesuaian (+): written when finance approves (0017/0018)
+  | "out_adjustment"; // Penyesuaian (−)
 
 export type StockTransaction = {
   id_transaction: string;
@@ -97,9 +99,10 @@ export type OpnameCount = {
 };
 
 // master: everything + user management; manager: read-only, all units;
+// finance: like a manager, and approves stock adjustments (0018);
 // staff: read/write own unit only. null = signed in, not approved yet.
 // Enforced by RLS in 0005_roles_and_access.sql — the UI only follows it.
-export type ProfileRole = "master" | "manager" | "staff";
+export type ProfileRole = "master" | "manager" | "finance" | "staff";
 
 export type Profile = {
   id: string; // = auth.users.id

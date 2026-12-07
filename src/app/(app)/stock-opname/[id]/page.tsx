@@ -200,7 +200,7 @@ export default async function OpnameSessionPage({
 
         <div className="overflow-x-auto border-t border-border">
           {counts && (
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[860px] text-left text-sm">
               <thead className="bg-surface-muted text-xs text-muted">
                 <tr>
                   <th className="px-5 py-2.5 font-medium">Item</th>
@@ -208,6 +208,7 @@ export default async function OpnameSessionPage({
                   <th className="px-3 py-2.5 text-right font-medium">Hasil hitung</th>
                   <th className="px-3 py-2.5 text-right font-medium">Selisih</th>
                   <th className="px-3 py-2.5 font-medium">Dihitung oleh</th>
+                  {canManage && <th className="px-3 py-2.5 font-medium" />}
                 </tr>
               </thead>
               <tbody>
@@ -233,6 +234,20 @@ export default async function OpnameSessionPage({
                       {names[r.created_by] ?? <span className="text-muted">—</span>}
                       <span className="block text-xs text-muted">{formatDateTime(r.created_at)}</span>
                     </td>
+                    {canManage && (
+                      <td className="whitespace-nowrap px-3 py-3 text-right">
+                        {r.selisih !== 0 && (
+                          // A pharmacy count doesn't change the system stock, so the selisih is the suggested
+                          // correction; a unit's stock already follows its count, so nothing is suggested.
+                          <Link
+                            href={`/penyesuaian/baru?inv=${r.id_inventory}&session=${id}${session.kind === "farmasi" ? `&delta=${r.selisih}` : ""}`}
+                            className="text-sm font-medium text-primary hover:underline"
+                          >
+                            Ajukan penyesuaian
+                          </Link>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

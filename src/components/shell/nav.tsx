@@ -12,6 +12,7 @@ import {
   PanelLeftOpenIcon,
   QrCodeIcon,
   ScanLineIcon,
+  SlidersIcon,
   UploadIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -25,9 +26,10 @@ function navItems(role: ProfileRole) {
   return [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
     { href: "/stok", label: "Data Stok", icon: PackageIcon },
-    { href: "/input", label: role === "manager" ? "Lihat Stok" : "Input Data", icon: ScanLineIcon },
+    { href: "/input", label: role === "manager" || role === "finance" ? "Lihat Stok" : "Input Data", icon: ScanLineIcon },
     { href: "/riwayat", label: "Riwayat", icon: HistoryIcon },
     { href: "/stock-opname", label: "Stock Opname", icon: ClipboardCheckIcon },
+    { href: "/penyesuaian", label: "Penyesuaian", icon: SlidersIcon },
     { href: "/dashboard/labels", label: "Label QR", icon: QrCodeIcon },
     ...(role === "master"
       ? [

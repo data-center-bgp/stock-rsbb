@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSession, isUnitStaff } from "@/lib/session";
 import { OPNAME_HOME, USAGE_HOME, scanHref } from "@/lib/input-mode";
-import { ArrowLeftRightIcon, ArrowRightIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon } from "@/components/icons";
+import { ArrowLeftRightIcon, ArrowRightIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon, SlidersIcon } from "@/components/icons";
 import { PageHeader, cardClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Input Data — Stock RSBB" };
@@ -50,7 +50,7 @@ export default async function InputPage() {
         description={
           canInput
             ? `Pilih jenis pencatatan, lalu scan item satu per satu${inventoryName ? ` di ${inventoryName}` : ""}.`
-            : "Akun manajer hanya dapat melihat data."
+            : "Akun ini hanya dapat melihat data."
         }
       />
 
@@ -95,6 +95,19 @@ export default async function InputPage() {
             description="Scan label item untuk melihat stoknya."
           />
         )}
+        <ModeCard
+          href="/penyesuaian"
+          icon={<SlidersIcon className="size-7" />}
+          tone="bg-violet-500/12 text-violet-600 dark:text-violet-400"
+          title="Penyesuaian"
+          description={
+            profile?.role === "finance"
+              ? "Setujui atau tolak pengajuan penambahan dan pengurangan stok."
+              : canInput
+                ? "Ajukan penambahan atau pengurangan stok yang selisih, untuk disetujui keuangan."
+                : "Lihat pengajuan penyesuaian stok dan statusnya."
+          }
+        />
         <ModeCard
           href="/riwayat"
           icon={<HistoryIcon className="size-7" />}

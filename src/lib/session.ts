@@ -42,5 +42,6 @@ export function isUnitStaff(profile: CurrentProfile | null) {
 export const ROLE_LABELS: Record<ProfileRole, string> = {
   master: "Master",
   manager: "Manajer",
+  finance: "Keuangan",
   staff: "Staf",
 };

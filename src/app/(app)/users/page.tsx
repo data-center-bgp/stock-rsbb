@@ -57,7 +57,7 @@ export default async function UsersPage() {
         </ul>
       </section>
 
-      <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+      <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div className={`${cardClass} p-4`}>
           <dt className="font-semibold">Staf</dt>
           <dd className="mt-1 text-muted">Melihat dan mencatat stok hanya untuk inventorinya sendiri.</dd>
@@ -65,6 +65,10 @@ export default async function UsersPage() {
         <div className={`${cardClass} p-4`}>
           <dt className="font-semibold">Manajer</dt>
           <dd className="mt-1 text-muted">Melihat semua inventori, tanpa bisa mencatat data.</dd>
+        </div>
+        <div className={`${cardClass} p-4`}>
+          <dt className="font-semibold">Keuangan</dt>
+          <dd className="mt-1 text-muted">Seperti manajer, dan menyetujui atau menolak pengajuan penyesuaian stok.</dd>
         </div>
         <div className={`${cardClass} p-4`}>
           <dt className="font-semibold">Master</dt>

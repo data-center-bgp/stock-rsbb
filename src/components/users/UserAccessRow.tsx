@@ -26,6 +26,7 @@ const ROLE_OPTIONS: { value: ProfileRole | ""; label: string }[] = [
   { value: "", label: "Belum disetujui" },
   { value: "staff", label: "Staf" },
   { value: "manager", label: "Manajer" },
+  { value: "finance", label: "Keuangan" },
   { value: "master", label: "Master" },
 ];
 

@@ -1,7 +1,7 @@
 import type { StockTransactionType } from "@/lib/types";
 
-// The five pharmacy Mutasi types (0006_mutasi.sql) and the three of a hospital
-// unit (0013_unit_usage.sql): what each one needs on the form and how it's
+// The five pharmacy Mutasi types (0006_mutasi.sql), the three of a hospital
+// unit (0013_unit_usage.sql) and the two adjustment types (0017): what each one needs on the form and how it's
 // labelled — shared by the form and the history.
 
 export type MutasiNeeds = "distributor" | "unit" | "none";
@@ -31,7 +31,14 @@ export const UNIT_MUTASI_TYPES: MutasiTypeSpec[] = [
   { value: "out_pharmacy_return", direction: "out", label: "Retur ke Farmasi", needs: "none", dateLabel: "Tanggal Retur" },
 ];
 
-export const ALL_MUTASI_TYPES: MutasiTypeSpec[] = [...MUTASI_TYPES, ...UNIT_MUTASI_TYPES];
+// Penyesuaian: never entered on a Mutasi form. Finance's approval of an
+// adjustment (0018) writes the row, so these only appear in Riwayat.
+export const ADJUSTMENT_TYPES: MutasiTypeSpec[] = [
+  { value: "in_adjustment", direction: "in", label: "Penyesuaian (+)", needs: "none", dateLabel: "Tanggal Penyesuaian" },
+  { value: "out_adjustment", direction: "out", label: "Penyesuaian (−)", needs: "none", dateLabel: "Tanggal Penyesuaian" },
+];
+
+export const ALL_MUTASI_TYPES: MutasiTypeSpec[] = [...MUTASI_TYPES, ...UNIT_MUTASI_TYPES, ...ADJUSTMENT_TYPES];
 
 export function mutasiType(value: StockTransactionType): MutasiTypeSpec {
   return ALL_MUTASI_TYPES.find((t) => t.value === value)!;

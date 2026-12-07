@@ -39,6 +39,7 @@ function mutasiDetails(e: MutasiEntry, recorders: Recorders) {
     counterpart(e),
     spec.needs === "distributor" ? { label: "Nomor Batch", value: e.batch_number ?? "—" } : null,
     spec.needs === "distributor" && e.expiry_date ? { label: "Expire Date", value: formatDate(e.expiry_date) } : null,
+    e.note ? { label: "Alasan", value: e.note } : null,
     { label: "Inventori", value: e.nama_gudang ?? "—" },
     { label: "Lokasi", value: e.nama_lokasi ?? "—" },
     { label: "Dicatat oleh", value: recordedBy(e, recorders) },
@@ -70,7 +71,7 @@ export function EntryList({ entries, recorders, showItem }: Props<HistoryEntry>)
         const summary =
           e.kind === "opname"
             ? `Fisik ${numberFormat.format(e.counted_qty)} · Sistem ${numberFormat.format(e.system_qty)} · ${date}`
-            : [counterpart(e)?.value, date].filter(Boolean).join(" · ");
+            : [counterpart(e)?.value ?? e.note, date].filter(Boolean).join(" · ");
         return (
           <ExpandableRow
             key={e.id}
@@ -177,6 +178,10 @@ export function EntryTable({ entries, recorders, showItem, tab }: Props<HistoryE
                   ) : other ? (
                     <p>
                       <span className="text-muted">{other.label}:</span> {other.value}
+                    </p>
+                  ) : e.note ? (
+                    <p>
+                      <span className="text-muted">Alasan:</span> {e.note}
                     </p>
                   ) : (
                     <span className="text-muted">—</span>

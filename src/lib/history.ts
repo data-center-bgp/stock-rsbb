@@ -73,6 +73,7 @@ export type MutasiEntry = EntryBase & {
   batch_number: string | null;
   expiry_date: string | null;
   synced_offline: boolean;
+  note: string | null; // an adjustment's reason
 };
 
 export type OpnameEntry = EntryBase & {
