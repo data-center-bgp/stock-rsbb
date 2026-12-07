@@ -1219,13 +1219,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "id": "pengguna",
     "title": "Pengguna",
     "who": "Master",
-    "intro": "Mengatur peran dan inventori setiap pengguna.",
+    "intro": "Membuat akun, mengatur peran dan inventori, mengubah email, dan mereset password pengguna.",
     "steps": [
-      "Akun baru dibuat admin di Supabase (Authentication, lalu Users). Setelah orangnya masuk ke Stock RSBB satu kali, akunnya muncul di daftar ini dengan status <b>Belum disetujui</b>.",
-      "Isi <b>Nama</b>, pilih <b>Peran</b> (Staf, Manajer, Keuangan, atau Master), dan pilih <b>Inventori</b> untuk staf.",
-      "Tekan <b>Simpan</b> pada baris pengguna itu.",
+      "Untuk membuat akun baru, tekan <b>Tambah pengguna</b>. Isi <b>Nama lengkap</b> dan <b>Email</b>, pilih <b>Peran</b> (Staf, Manajer, Keuangan, atau Master), dan pilih <b>Inventori</b> untuk staf. Lalu tekan <b>Buat akun</b>.",
+      "Password sementara (contoh: <b>bwef-2fpq-mn5a</b>) tampil satu kali. Tekan <b>Salin sebagai pesan</b> untuk menyalin email dan password siap dikirim ke orangnya. Saat masuk pertama kali, ia diminta membuat password baru sendiri.",
+      "Untuk mengubah <b>Nama</b>, <b>Peran</b>, atau <b>Inventori</b> pengguna yang sudah ada, ubah di barisnya lalu tekan <b>Simpan</b>. Akun yang dibuat langsung di Supabase juga muncul di sini setelah orangnya masuk sekali, dengan status <b>Belum disetujui</b>.",
       "Untuk mengubah email login atau mereset password, tekan <b>Kelola akun</b> pada baris itu. Di jendela yang terbuka, isi email baru lalu tekan <b>Simpan email</b>, atau tekan <b>Buat password sementara</b> lalu <b>Ya, reset</b>.",
-      "Password sementara tampil <b>satu kali</b>. Salin dan berikan ke orangnya. Saat masuk dengan password itu, ia diminta membuat password baru sendiri, dan password baru itu dipakai seterusnya sampai ia meminta reset lagi."
+      "Password sementara dari reset tampil <b>satu kali</b>. Salin dan berikan ke orangnya. Saat masuk dengan password itu, ia diminta membuat password baru sendiri, dan password baru itu dipakai seterusnya sampai ia meminta reset lagi."
     ],
     "notes": [
       "Akun master sendiri tidak bisa diubah emailnya atau direset passwordnya dari halaman ini.",

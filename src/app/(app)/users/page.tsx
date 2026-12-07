@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { UserAccessRow, type ManagedUser } from "@/components/users/UserAccessRow";
+import { CreateUser } from "@/components/users/CreateUser";
 import { DesktopOnly } from "@/components/shell/DesktopOnly";
 import { Alert, PageHeader, cardClass } from "@/components/ui";
 
@@ -31,12 +32,14 @@ export default async function UsersPage() {
             ? `${pending} akun menunggu persetujuan. Atur peran dan inventori setiap pengguna di bawah.`
             : "Atur peran dan inventori setiap pengguna."
         }
+        actions={<CreateUser units={units ?? []} />}
       />
 
       <div className="mb-4">
         <Alert tone="warning">
-          Akun baru dibuat di Supabase (Authentication → Users). Setelah orangnya masuk ke Stock RSBB sekali, akunnya
-          muncul di sini untuk disetujui.
+          Buat akun baru dengan <strong>Tambah pengguna</strong>: orangnya diberi password sementara dan membuat password
+          sendiri saat masuk pertama kali. Akun yang dibuat langsung di Supabase tetap muncul di sini setelah orangnya masuk
+          sekali, untuk disetujui.
         </Alert>
       </div>
 

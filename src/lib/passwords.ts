@@ -6,9 +6,9 @@ export const MUST_CHANGE_PASSWORD = "must_change_password";
 export const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 72; // bcrypt ignores everything after 72 bytes
 
-// No 0/O, 1/l/I: a password read out loud or copied by hand must not be ambiguous.
-const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-const LOWER = "abcdefghijkmnpqrstuvwxyz";
+// Lower-case letters and digits only, without the look-alikes (no i, l, o, 0, 1): a password read
+// out loud or copied by hand must not be ambiguous.
+const LETTERS = "abcdefghjkmnpqrstuvwxyz";
 const DIGITS = "23456789";
 
 // Unbiased random index below `max` (rejects values that would skew the result).
@@ -22,16 +22,16 @@ function randomBelow(max: number) {
 
 const pick = (set: string) => set[randomBelow(set.length)];
 
-/** 12 characters with at least one upper-case letter, one lower-case letter and one digit. */
-export function generateOneTimePassword(length = 12) {
-  const all = UPPER + LOWER + DIGITS;
-  const chars = [pick(UPPER), pick(LOWER), pick(DIGITS)];
-  while (chars.length < length) chars.push(pick(all));
+/** Three groups of four, like `bwef-2fpq-mn5a`, with at least one letter and one digit. */
+export function generateOneTimePassword() {
+  const chars = [pick(LETTERS), pick(DIGITS)];
+  while (chars.length < 12) chars.push(pick(LETTERS + DIGITS));
   for (let i = chars.length - 1; i > 0; i--) {
     const j = randomBelow(i + 1);
     [chars[i], chars[j]] = [chars[j], chars[i]];
   }
-  return chars.join("");
+  const s = chars.join("");
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
 }
 
 /** Error message for a new password and its confirmation, or null when both are fine. */

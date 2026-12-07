@@ -74,3 +74,61 @@ export async function resetUserPassword(userId: string): Promise<Result<{ passwo
 
   return { ok: true, password };
 }
+
+const ROLES = ["staff", "manager", "finance", "master"] as const;
+
+/**
+ * Creates a login with a one-time password and its profile (name, role, inventory) in one go.
+ * The person has to choose their own password when they first sign in. The password is
+ * returned once, for the master to hand over.
+ */
+export async function createUser(input: {
+  fullName: string;
+  email: string;
+  role: string;
+  unitId: number | null;
+}): Promise<Result<{ email: string; fullName: string; password: string }>> {
+  const { user, profile } = await getSession();
+  if (!user || profile?.role !== "master") return { ok: false, error: "Hanya master yang dapat membuat akun pengguna." };
+
+  const fullName = input.fullName.trim();
+  if (!fullName) return { ok: false, error: "Nama lengkap wajib diisi." };
+  const email = normalizeEmail(input.email);
+  if (!email) return { ok: false, error: "Alamat email tidak valid." };
+  const role = ROLES.find((r) => r === input.role);
+  if (!role) return { ok: false, error: "Pilih peran." };
+  const unitId = role === "staff" ? input.unitId : null;
+  if (role === "staff" && !unitId) return { ok: false, error: "Staf harus diberi inventori." };
+
+  const password = generateOneTimePassword();
+  let createdId: string | null = null;
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      app_metadata: { [MUST_CHANGE_PASSWORD]: true },
+    });
+    if (error || !data.user) {
+      const taken = error?.code === "email_exists" || /already|registered|exists/i.test(error?.message ?? "");
+      return { ok: false, error: taken ? "Email itu sudah dipakai akun lain." : `Gagal membuat akun: ${error?.message ?? "tidak diketahui"}` };
+    }
+    createdId = data.user.id;
+
+    const { error: profileError } = await admin
+      .from("profiles")
+      .insert({ id: createdId, email, full_name: fullName, role, id_gudang: unitId });
+    if (profileError) {
+      // Don't leave a login behind that has no profile.
+      await admin.auth.admin.deleteUser(createdId);
+      return { ok: false, error: `Gagal menyimpan profil: ${profileError.message}` };
+    }
+  } catch (e) {
+    if (createdId) await createAdminClient().auth.admin.deleteUser(createdId).catch(() => {});
+    return { ok: false, error: e instanceof Error ? e.message : "Terjadi kesalahan." };
+  }
+
+  revalidatePath("/users");
+  return { ok: true, email, fullName, password };
+}

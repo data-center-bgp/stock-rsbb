@@ -18,12 +18,12 @@ export type ManagedUser = {
 
 type Unit = { id_gudang: number; nama_gudang: string; kind: string };
 
-const UNIT_GROUPS = [
+export const UNIT_GROUPS = [
   { kind: "farmasi", label: "Farmasi" },
   { kind: "unit", label: "Unit (stock opname)" },
 ];
 
-const ROLE_OPTIONS: { value: ProfileRole | ""; label: string }[] = [
+export const ROLE_OPTIONS: { value: ProfileRole | ""; label: string }[] = [
   { value: "", label: "Belum disetujui" },
   { value: "staff", label: "Staf" },
   { value: "manager", label: "Manajer" },
@@ -31,7 +31,7 @@ const ROLE_OPTIONS: { value: ProfileRole | ""; label: string }[] = [
   { value: "master", label: "Master" },
 ];
 
-const selectClass = `${fieldClass} h-10 w-full cursor-pointer pl-3 pr-8 disabled:cursor-not-allowed disabled:opacity-50`;
+export const selectClass = `${fieldClass} h-10 w-full cursor-pointer pl-3 pr-8 disabled:cursor-not-allowed disabled:opacity-50`;
 
 export function UserAccessRow({ user, units, isSelf }: { user: ManagedUser; units: Unit[]; isSelf: boolean }) {
   const router = useRouter();
