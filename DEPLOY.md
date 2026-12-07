@@ -1,7 +1,7 @@
 # Deploying Stock RSBB to the VPS
 
 Node + PM2 runs the app on `127.0.0.1:3010`; Nginx serves it publicly at
-**https://stock-rsbb.barokahperkasagroup.tech** with a Let's Encrypt
+**https://stock.rsbalikpapanbaru.co.id** with a Let's Encrypt
 certificate. HTTPS is required: phones only allow the camera scanner and
 "Install app" on HTTPS.
 
@@ -15,11 +15,11 @@ starting with `#` are comments.
 ## 0. DNS (once)
 
 In the company's DNS manager, add an **A record**:
-`stock-rsbb` → the VPS's public IP. Check it has taken effect (from your PC or
+`stock` → the VPS's public IP. Check it has taken effect (from your PC or
 the VPS) before step 7, since Let's Encrypt needs it:
 
 ```bash
-nslookup stock-rsbb.barokahperkasagroup.tech
+nslookup stock.rsbalikpapanbaru.co.id
 ```
 
 ## 1. Check the VPS
@@ -111,14 +111,14 @@ sudo nginx -t && sudo systemctl reload nginx
 
 If this Nginx uses `/etc/nginx/conf.d/` instead of `sites-available`, as other
 sites on it may, copy the file to `/etc/nginx/conf.d/stock-rsbb.conf` and skip
-the `ln` line. `http://stock-rsbb.barokahperkasagroup.tech` should now show the
+the `ln` line. `http://stock.rsbalikpapanbaru.co.id` should now show the
 login page.
 
 ## 7. HTTPS
 
 ```bash
 sudo apt-get install -y certbot python3-certbot-nginx   # if certbot isn't installed yet
-sudo certbot --nginx -d stock-rsbb.barokahperkasagroup.tech
+sudo certbot --nginx -d stock.rsbalikpapanbaru.co.id
 ```
 
 When asked, choose to **redirect** HTTP to HTTPS. Certbot renews the certificate
@@ -126,7 +126,7 @@ automatically.
 
 ## 8. Check it
 
-- Open https://stock-rsbb.barokahperkasagroup.tech and log in. The dashboard,
+- Open https://stock.rsbalikpapanbaru.co.id and log in. The dashboard,
   Data Stok and Riwayat should load.
 - On a phone, check that scanning opens the camera, and that "Install app" /
   "Add to Home Screen" appears.
@@ -158,3 +158,21 @@ it builds, so run it outside working hours.
 | Login works but pages show "Gagal memuat data" | The `.env.local` values; rebuild after changing them |
 | Staff on a phone can't get past "Pasang aplikasi dulu" | They must install the app (Chrome menu > Instal aplikasi, or Safari Share > Tambahkan ke Layar Utama) and open it from the home screen. In an emergency add `NEXT_PUBLIC_REQUIRE_PWA=false` to `.env.local` and rebuild to switch the gate off |
 | Anything else from Nginx | `sudo tail -n 50 /var/log/nginx/error.log` |
+
+## Moving to another domain
+
+The app was first served at `stock-rsbb.barokahperkasagroup.tech` and now lives at
+`stock.rsbalikpapanbaru.co.id` (the hospital's domain). The old address is retired,
+not redirected. To move a running install:
+
+1. DNS: add the `stock` A record for the new domain (same VPS IP).
+2. Nginx: copy `deploy/nginx/stock-rsbb.conf` to a new site file (its `server_name`
+   is the new domain), reload Nginx, then `sudo certbot --nginx -d <new domain>`.
+3. Check the new address works (login, scan, install), and run the deploy.
+4. Supabase → Authentication → URL Configuration: set the Site URL to the new
+   address and add it to the redirect URLs (only matters for emailed links).
+5. Retire the old address: remove its Nginx site file and reload Nginx,
+   `sudo certbot delete --cert-name <old domain>`, then delete its DNS record.
+6. Phones: the installed app belongs to the old address. Uninstall it and install
+   again from the new address. QR labels printed from the old address stop working:
+   reprint them from the new address (Label QR).

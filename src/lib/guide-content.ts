@@ -113,7 +113,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "who": "Semua pengguna",
     "intro": "Stock RSBB dibuka dari browser di komputer, dan dipasang sebagai aplikasi di HP atau tablet.",
     "steps": [
-      "Buka stock-rsbb.barokahperkasagroup.tech lalu masuk dengan email dan password yang diberikan admin. Tidak ada pendaftaran sendiri.",
+      "Buka stock.rsbalikpapanbaru.co.id lalu masuk dengan email dan password yang diberikan admin. Tidak ada pendaftaran sendiri.",
       "Di HP atau tablet, aplikasi harus dipasang dulu. Ketuk <b>Pasang Stock RSBB</b>.",
       "Android (Chrome): ikuti kotak pemasangan yang muncul. Bila tidak muncul, buka menu browser lalu pilih <b>Instal aplikasi</b>.",
       "iPhone (harus Safari): ketuk <b>Pasang Stock RSBB</b> untuk membuka menu Bagikan, pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.",

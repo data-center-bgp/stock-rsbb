@@ -1,1 +1,1 @@
-export const GUIDE_URL = "stock-rsbb.barokahperkasagroup.tech";
+export const GUIDE_URL = "stock.rsbalikpapanbaru.co.id";
