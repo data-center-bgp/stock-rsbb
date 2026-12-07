@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpenIcon,
   BuildingIcon,
   ClipboardCheckIcon,
   HistoryIcon,
@@ -39,6 +40,7 @@ function navItems(role: ProfileRole) {
           { href: "/master-data", label: "Data Master", icon: BuildingIcon },
         ]
       : []),
+    { href: "/panduan", label: "Panduan", icon: BookOpenIcon },
   ];
 }
 

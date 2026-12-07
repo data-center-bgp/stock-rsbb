@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSession, isUnitStaff } from "@/lib/session";
 import { OPNAME_HOME, USAGE_HOME, scanHref } from "@/lib/input-mode";
-import { ArrowLeftRightIcon, ArrowRightIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon, SlidersIcon, TableIcon } from "@/components/icons";
+import { ArrowLeftRightIcon, ArrowRightIcon, BookOpenIcon, ClipboardCheckIcon, EyeIcon, HistoryIcon, SlidersIcon, TableIcon } from "@/components/icons";
 import { PageHeader, cardClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Input Data — Stock RSBB" };
@@ -124,6 +124,13 @@ export default async function InputPage() {
           tone="bg-surface-muted text-muted"
           title="Riwayat"
           description="Lihat mutasi dan stock opname yang sudah tercatat."
+        />
+        <ModeCard
+          href="/panduan"
+          icon={<BookOpenIcon className="size-7" />}
+          tone="bg-surface-muted text-muted"
+          title="Panduan"
+          description="Cara memakai Stock RSBB, sesuai peran akun Anda."
         />
       </div>
     </div>
