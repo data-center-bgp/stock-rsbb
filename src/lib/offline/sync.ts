@@ -1,5 +1,6 @@
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 import { offlineDb } from "@/lib/offline/db";
+import { withoutEmptyStart } from "@/lib/save-transaction";
 
 // Flushes the local queue to Supabase. Safe to call repeatedly (e.g. on
 // mount and on every "online" event) — already-synced rows are skipped.
@@ -10,7 +11,7 @@ export async function flushOfflineQueue(supabase: AppSupabaseClient) {
     .toArray();
 
   for (const tx of pendingTransactions) {
-    const { error } = await supabase.from("stock_transaction").insert({
+    const { error } = await supabase.from("stock_transaction").insert(withoutEmptyStart({
       id_transaction: tx.local_id,
       id_inventory: tx.id_inventory,
       type: tx.type,
@@ -23,7 +24,8 @@ export async function flushOfflineQueue(supabase: AppSupabaseClient) {
       // When it was recorded on the phone, not when the signal came back.
       created_at: tx.created_at,
       synced_offline: true,
-    });
+      stok_awal: tx.stok_awal,
+    }));
     if (!error) {
       await offlineDb.stockTransactions.delete(tx.local_id);
     }

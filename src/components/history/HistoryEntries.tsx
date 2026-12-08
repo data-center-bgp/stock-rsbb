@@ -40,6 +40,7 @@ function mutasiDetails(e: MutasiEntry, recorders: Recorders) {
     spec.needs === "distributor" ? { label: "Nomor Batch", value: e.batch_number ?? "—" } : null,
     spec.needs === "distributor" && e.expiry_date ? { label: "Expire Date", value: formatDate(e.expiry_date) } : null,
     e.note ? { label: "Alasan", value: e.note } : null,
+    e.stok_awal != null ? { label: "Stok awal", value: `${numberFormat.format(e.stok_awal)} ${e.satuan_jual}` } : null,
     { label: "Inventori", value: e.nama_gudang ?? "—" },
     { label: "Lokasi", value: e.nama_lokasi ?? "—" },
     { label: "Dicatat oleh", value: recordedBy(e, recorders) },
@@ -71,7 +72,9 @@ export function EntryList({ entries, recorders, showItem }: Props<HistoryEntry>)
         const summary =
           e.kind === "opname"
             ? `Fisik ${numberFormat.format(e.counted_qty)} · Sistem ${numberFormat.format(e.system_qty)} · ${date}`
-            : [counterpart(e)?.value ?? e.note, date].filter(Boolean).join(" · ");
+            : [counterpart(e)?.value ?? e.note, e.stok_awal != null ? `Stok awal ${numberFormat.format(e.stok_awal)}` : null, date]
+                .filter(Boolean)
+                .join(" · ");
         return (
           <ExpandableRow
             key={e.id}
@@ -183,8 +186,13 @@ export function EntryTable({ entries, recorders, showItem, tab }: Props<HistoryE
                     <p>
                       <span className="text-muted">Alasan:</span> {e.note}
                     </p>
-                  ) : (
+                  ) : e.stok_awal == null ? (
                     <span className="text-muted">—</span>
+                  ) : null}
+                  {e.kind === "mutasi" && e.stok_awal != null && (
+                    <p>
+                      <span className="text-muted">Stok awal:</span> {numberFormat.format(e.stok_awal)} {e.satuan_jual}
+                    </p>
                   )}
                   {e.kind === "mutasi" && mutasiType(e.mutasi_type).needs === "distributor" && (
                     <p className="text-xs text-muted">

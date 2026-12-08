@@ -504,11 +504,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "steps": [
       "Buka <b>Input Data</b> lalu <b>Pemakaian</b>. Ketuk <b>Scan label QR</b> di HP, atau ketik nama item untuk mencarinya di daftar item unit Anda.",
       "Layar item menampilkan <b>Stok unit</b>. Isi <b>Jumlah dipakai</b>, atau pilih <b>Isi sisa stok</b> dan ketik sisa yang ada; selisihnya dihitung otomatis.",
+      "Pemakaian pertama item yang belum punya catatan di unit juga meminta <b>Stok awal</b>: jumlah barang di unit sebelum pemakaian itu. Stok unit dimulai dari angka ini, jadi tidak perlu menunggu Stock Opname.",
       "Periksa <b>Tanggal Pemakaian</b>, lalu ketuk <b>Simpan Pemakaian</b>. Lanjut dengan <b>Scan item berikutnya</b>.",
       "Di komputer, kartu <b>Pemakaian dari Tabel</b> di Input Data mengisi banyak item sekaligus: ketik jumlah atau sisa stok di tiap baris, tekan <b>Enter</b> untuk menyimpan."
     ],
     "notes": [
-      "Jumlah tidak boleh melebihi stok unit. Bila stok fisik berbeda dengan sistem, lakukan Stock Opname.",
+      "Jumlah tidak boleh melebihi stok unit (atau stok awal). Bila stok fisik berbeda dengan sistem, lakukan Stock Opname.",
+      "Stok awal hanya diminta sekali per item. Setelah item punya catatan (pemakaian, kiriman farmasi, atau hitungan opname), koreksi dilakukan lewat Stock Opname atau Penyesuaian.",
       "Item belum ada di daftar unit? Minta master mengisinya lewat Impor Item Unit."
     ],
     "table": null,
@@ -1185,7 +1187,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
     "notes": [
       "Item yang sudah ada di unit dilewati dan stoknya tidak berubah, jadi file yang sama aman diunggah dua kali.",
-      "Stok Awal digantikan oleh hitungan stock opname pertama di unit itu."
+      "Stok Awal boleh dikosongkan: petugas unit mengisinya saat mencatat pemakaian pertama item itu, tanpa menunggu Stock Opname. Angka dari impor muncul sebagai isian awalnya."
     ],
     "table": null,
     "images": [

@@ -57,6 +57,7 @@ export function ItemScreen({
 
         if (data) {
           const detail = data as unknown as InventoryDetail;
+          let noRecord: boolean | undefined;
           if (detail.unit.kind === "unit") {
             const [counts, transactions] = await Promise.all([
               supabase
@@ -68,10 +69,11 @@ export function ItemScreen({
                 .select("id_transaction", { count: "exact", head: true })
                 .eq("id_inventory", detail.id_inventory),
             ]);
-            if (!cancelled) setFirstCount(counts.count === 0 && transactions.count === 0);
+            noRecord = counts.count === 0 && transactions.count === 0;
+            if (!cancelled) setFirstCount(noRecord);
           }
           if (!cancelled) setInventory(detail);
-          await offlineDb.inventoryCache.put(detail);
+          await offlineDb.inventoryCache.put({ ...detail, no_record: noRecord });
           if (!cancelled) setLoading(false);
           return;
         }
@@ -82,6 +84,8 @@ export function ItemScreen({
       const cached = await offlineDb.inventoryCache.where("qr_token").equals(token).first();
       if (cancelled) return;
       if (cached) {
+        // As last seen online; the database ignores a starting stock that came too late.
+        setFirstCount(cached.no_record === true);
         setInventory(cached);
       } else {
         setNotFound(true);
@@ -183,7 +187,7 @@ export function ItemScreen({
             {mode === "opname" ? (
               <OpnameForm inventory={inventory} isUnit={isUnit} firstCount={firstCount} onSaved={applyCount} />
             ) : isUnit ? (
-              <UsageForm inventory={inventory} onSaved={applyDelta} />
+              <UsageForm inventory={inventory} noRecord={firstCount} onSaved={applyDelta} />
             ) : (
               <MutasiForm inventory={inventory} nextScanHref={scanHref("mutasi")} onSaved={applyDelta} />
             )}

@@ -17,6 +17,8 @@ export type MutasiRow = {
   satuan_jual: string;
   nama_lokasi: string | null;
   current_qty: number;
+  /** A unit item with no transaction or count yet: its first Pemakaian asks for the starting stock (0021). */
+  no_record?: boolean;
 };
 
 type RowState = {
@@ -27,9 +29,15 @@ type RowState = {
   error: string | null;
   /** Stock after this row's last save, valid while the server still sends `base` as the stock. */
   override: { base: number; qty: number } | null;
+  /** Starting stock typed for an item with no record yet (null: untouched, shows the imported Stok Awal). */
+  awal: string | null;
+  /** A starting stock has been sent for this row (saved or queued), so it isn't asked again. */
+  started: boolean;
 };
 
-const EMPTY: RowState = { text: "", batch: "", expiry: "", status: "idle", error: null, override: null };
+const EMPTY: RowState = { text: "", batch: "", expiry: "", status: "idle", error: null, override: null, awal: null, started: false };
+
+const parseAwal = (text: string) => (/^\d{1,9}$/.test(text.trim()) ? Number(text.trim()) : null);
 
 // Same carry-over key as the single-item Mutasi form.
 const LAST_KEY = "mutasi:last";
@@ -88,8 +96,13 @@ export function MutasiTable({
 
   const get = (id: number) => state[id] ?? EMPTY;
   const patch = (id: number, next: Partial<RowState>) => setState((s) => ({ ...s, [id]: { ...(s[id] ?? EMPTY), ...next } }));
-  /** The stock to compare with: the one just saved here, unless the server has newer news. */
+  /** The starting stock as typed, or the one imported for the item while untouched. */
+  const awalOf = (r: MutasiRow) => get(r.id_inventory).awal ?? (r.current_qty > 0 ? String(r.current_qty) : "");
+  /** Whether this row still asks for a starting stock. */
+  const asksStart = (r: MutasiRow) => isUnit && !!r.no_record && !get(r.id_inventory).started;
+  /** The stock to compare with: the starting stock being typed, the one just saved here, or the server's. */
   const stockOf = (r: MutasiRow) => {
+    if (asksStart(r)) return parseAwal(awalOf(r)) ?? 0;
     const o = get(r.id_inventory).override;
     return o && o.base === r.current_qty ? o.qty : r.current_qty;
   };
@@ -108,13 +121,20 @@ export function MutasiTable({
     if (spec.needs === "distributor" && !distributorId) return fail("Pilih distributor di atas dulu.");
     if (spec.needs === "unit" && !unitId) return fail(`Pilih ${spec.unitLabel?.toLowerCase()} di atas dulu.`);
 
+    const start = asksStart(r);
+    if (start && parseAwal(awalOf(r)) === null)
+      return fail("Isi stok awal: jumlah barang di unit sebelum pemakaian ini (bilangan bulat 0 atau lebih).");
     const current = stockOf(r);
     const entry = resolveEntry(mode, s.text, current, spec.direction);
     if (entry.problem) return fail(entry.problem);
     const qty = entry.quantity;
     if (!Number.isInteger(qty) || qty <= 0) return fail("Jumlah harus bilangan bulat lebih dari 0.");
     if (spec.direction === "out" && qty > current)
-      return fail(`Jumlah melebihi stok (${numberFormat.format(current)} ${r.satuan_jual}). Lakukan stock opname jika stok fisik berbeda.`);
+      return fail(
+        start
+          ? `Jumlah melebihi stok awal (${numberFormat.format(current)} ${r.satuan_jual}).`
+          : `Jumlah melebihi stok (${numberFormat.format(current)} ${r.satuan_jual}). Lakukan stock opname jika stok fisik berbeda.`,
+      );
     if (needsDistributor) {
       if (!s.batch.trim()) return fail("Isi nomor batch.");
       if (!s.expiry) return fail("Isi tanggal kedaluwarsa.");
@@ -135,6 +155,7 @@ export function MutasiTable({
       id_hospital_unit: spec.needs === "unit" ? Number(unitId) : null,
       batch_number: needsDistributor ? s.batch.trim() : null,
       expiry_date: needsDistributor ? s.expiry : null,
+      stok_awal: start ? current : null,
     });
     if (result.status === "error") return patch(r.id_inventory, { status: "idle", error: result.message });
 
@@ -145,8 +166,10 @@ export function MutasiTable({
       expiry: "",
       status: result.status,
       error: null,
-      // A queued row isn't in the database yet, so the stock shown stays as it was.
-      override: result.status === "saved" ? { base: r.current_qty, qty: after } : s.override,
+      // A queued row isn't in the database yet, so the stock shown stays as it was,
+      // except after a starting stock: the server's 0 would mean nothing here.
+      override: result.status === "saved" || start ? { base: r.current_qty, qty: after } : s.override,
+      started: s.started || start,
     });
     setLastSaved(
       result.status === "saved"
@@ -317,9 +340,35 @@ export function MutasiTable({
                     <span className="font-medium">{r.item_nama}</span>
                     {r.nama_lokasi && <span className="block text-xs text-muted">{r.nama_lokasi}</span>}
                   </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {numberFormat.format(current)}
-                    <span className="ml-1 text-xs text-muted">{r.satuan_jual}</span>
+                  <td className={`px-3 text-right tabular-nums ${asksStart(r) ? "py-2" : "py-3"}`}>
+                    {asksStart(r) ? (
+                      <>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          step={1}
+                          aria-label={`Stok awal ${r.item_nama}`}
+                          placeholder="Stok awal"
+                          value={awalOf(r)}
+                          disabled={s.status === "saving"}
+                          onChange={(e) => patch(r.id_inventory, { awal: e.target.value, error: null, status: "idle" })}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void save(r);
+                            }
+                          }}
+                          className={`${fieldClass} h-10 w-28 border-amber-500/60 px-3 text-right font-semibold tabular-nums`}
+                        />
+                        <span className="mt-1 block text-xs text-amber-700 dark:text-amber-400">Isi stok awal</span>
+                      </>
+                    ) : (
+                      <>
+                        {numberFormat.format(current)}
+                        <span className="ml-1 text-xs text-muted">{r.satuan_jual}</span>
+                      </>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right">
                     <input

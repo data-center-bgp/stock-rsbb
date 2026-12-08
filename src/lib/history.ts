@@ -74,6 +74,7 @@ export type MutasiEntry = EntryBase & {
   expiry_date: string | null;
   synced_offline: boolean;
   note: string | null; // an adjustment's reason
+  stok_awal?: number | null; // a unit's starting stock, sent with its first Pemakaian (0021)
 };
 
 export type OpnameEntry = EntryBase & {

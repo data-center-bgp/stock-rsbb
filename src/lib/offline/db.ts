@@ -15,6 +15,7 @@ export type QueuedStockTransaction = {
   id_hospital_unit: number | null;
   batch_number: string | null;
   expiry_date: string | null;
+  stok_awal?: number | null; // starting stock sent with a unit's first Pemakaian (0021)
   created_at: string;
   // IndexedDB keys can't be boolean, so this is indexed as 0 (pending) / 1 (synced).
   synced: 0 | 1;
@@ -31,8 +32,10 @@ export type QueuedOpnameCount = {
 };
 
 // Cached lookup so a QR scan resolves to item info even with no signal.
-// Synced from Supabase on login and periodically while online.
-export type CachedInventory = InventoryDetail;
+// Synced from Supabase on login and periodically while online. no_record:
+// whether the item had no transaction or count when it was last seen online
+// (unknown for items cached before it was stored).
+export type CachedInventory = InventoryDetail & { no_record?: boolean };
 
 class OfflineDB extends Dexie {
   stockTransactions!: EntityTable<QueuedStockTransaction, "local_id">;

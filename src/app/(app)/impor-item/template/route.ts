@@ -27,7 +27,7 @@ export async function GET() {
     ["Inventori", "Nama inventori unit persis seperti di aplikasi (misalnya Laboratorium). Boleh dikosongkan jika Anda memilih satu inventori tujuan di halaman impor. Beberapa unit dalam satu file boleh."],
     ["Barang", "Nama barang. Jika barang belum ada di katalog, barang ini ditambahkan ke katalog dengan nama tersebut (produsen: NON PRODUSEN). Jika sudah ada, tulis persis seperti di katalog."],
     ["ID Barang", "Opsional. ID Barang dari sistem RS (seperti di file template stock opname). Jika diisi, dipakai lebih dulu daripada nama, dan kolom Barang boleh dikosongkan. Wajib jika ada beberapa barang bernama sama. Barang baru disimpan dengan ID ini, sehingga impor berikutnya mengenalinya."],
-    ["Stok Awal", "Opsional. Bilangan bulat 0 atau lebih, tanpa titik atau koma ribuan. Kosong = 0. Hitungan stock opname pertama di unit nanti menggantikan angka ini."],
+    ["Stok Awal", "Opsional. Bilangan bulat 0 atau lebih, tanpa titik atau koma ribuan. Kosong = 0. Petugas unit memastikan atau mengganti angka ini saat mencatat pemakaian pertama item itu (kolom Stok awal), tanpa menunggu stock opname."],
     ["Satuan", "Opsional. Satuan jual (misalnya Tablet, Tube, PCS), hanya dipakai untuk barang baru. Kosong = tanpa satuan."],
     ["", ""],
     ["Catatan", `Item yang sudah ada di inventori unit dilewati (stok tidak diubah), jadi file yang sama aman diunggah dua kali. Maksimal ${MAX_UNIT_ITEM_ROWS} baris per impor. Hanya inventori unit yang diterima, bukan inventori farmasi.`],

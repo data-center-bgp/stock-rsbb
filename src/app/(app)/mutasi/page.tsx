@@ -65,6 +65,21 @@ export default async function MutasiTablePage({
         current_qty: r.current_qty,
       }),
     );
+
+    // Unit items with no record yet ask for their starting stock with the first
+    // Pemakaian. no_record is a computed field (0021); before that migration
+    // has run this simply fails and no row asks for it.
+    if (isUnit && rows.length) {
+      const { data: fresh } = await supabase
+        .from("inventory")
+        .select("id_inventory, no_record")
+        .in(
+          "id_inventory",
+          rows.map((r) => r.id_inventory),
+        );
+      const noRecord = new Set(((fresh ?? []) as { id_inventory: number; no_record: boolean }[]).filter((f) => f.no_record).map((f) => f.id_inventory));
+      rows = rows.map((r) => ({ ...r, no_record: noRecord.has(r.id_inventory) }));
+    }
   }
 
   const href = (p: number) => {
