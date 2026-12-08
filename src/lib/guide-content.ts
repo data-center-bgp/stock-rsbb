@@ -1177,8 +1177,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "who": "Master",
     "intro": "Mengisi daftar item awal unit rumah sakit yang masih kosong, supaya unit bisa langsung mencatat pemakaian dan stock opname.",
     "steps": [
-      "Buka <b>Impor Item Unit</b> dan tekan <b>Unduh templat</b>. Kolomnya: <b>Inventori</b>, <b>Barang</b>, <b>ID Barang</b>, dan <b>Stok Awal</b> (opsional).",
-      "Isi satu baris per item yang dipegang sebuah unit. Barang harus sudah ada di katalog. <b>ID Barang</b> dipakai lebih dulu daripada nama.",
+      "Buka <b>Impor Item Unit</b> dan tekan <b>Unduh templat</b>. Kolomnya: <b>Inventori</b>, <b>Barang</b>, <b>ID Barang</b>, <b>Stok Awal</b> (opsional), dan <b>Satuan</b> (opsional).",
+      "Isi satu baris per item yang dipegang sebuah unit. Barang yang belum ada di katalog ikut ditambahkan ke katalog. <b>ID Barang</b> dipakai lebih dulu daripada nama.",
       "Bila file hanya berisi satu unit, pilih <b>Inventori tujuan</b> di halaman; bila tidak, kolom Inventori di file menentukan unit tiap baris.",
       "Pilih file. Setiap baris diperiksa dan diberi status <b>Ditambah</b>, <b>Sudah ada</b>, atau <b>Salah</b>.",
       "Bila tidak ada yang salah, tekan <b>Tambahkan</b>. Tidak ada yang tersimpan sebagian: satu baris salah menahan seluruh impor."

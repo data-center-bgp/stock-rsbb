@@ -15,6 +15,7 @@ export async function GET() {
     { header: "Barang", width: 48 },
     { header: "ID Barang", width: 12 },
     { header: "Stok Awal", width: 12 },
+    { header: "Satuan", width: 12 },
   ];
   sheet.getRow(1).font = { bold: true };
   sheet.views = [{ state: "frozen", ySplit: 1 }];
@@ -24,9 +25,10 @@ export async function GET() {
   const lines: [string, string][] = [
     ["Cara memakai", 'Isi satu baris per item yang dipegang sebuah unit di sheet "Item Unit", lalu unggah di halaman Impor Item Unit. Semua baris diperiksa dulu; tidak ada yang tersimpan sebelum Anda menekan Tambahkan.'],
     ["Inventori", "Nama inventori unit persis seperti di aplikasi (misalnya Laboratorium). Boleh dikosongkan jika Anda memilih satu inventori tujuan di halaman impor. Beberapa unit dalam satu file boleh."],
-    ["Barang", "Nama barang persis seperti di katalog. Item harus sudah ada di katalog; impor ini tidak membuat item baru."],
-    ["ID Barang", "Opsional. ID Barang dari sistem RS (seperti di file template stock opname). Jika diisi, dipakai lebih dulu daripada nama, dan kolom Barang boleh dikosongkan. Wajib jika ada beberapa barang bernama sama."],
+    ["Barang", "Nama barang. Jika barang belum ada di katalog, barang ini ditambahkan ke katalog dengan nama tersebut (produsen: NON PRODUSEN). Jika sudah ada, tulis persis seperti di katalog."],
+    ["ID Barang", "Opsional. ID Barang dari sistem RS (seperti di file template stock opname). Jika diisi, dipakai lebih dulu daripada nama, dan kolom Barang boleh dikosongkan. Wajib jika ada beberapa barang bernama sama. Barang baru disimpan dengan ID ini, sehingga impor berikutnya mengenalinya."],
     ["Stok Awal", "Opsional. Bilangan bulat 0 atau lebih, tanpa titik atau koma ribuan. Kosong = 0. Hitungan stock opname pertama di unit nanti menggantikan angka ini."],
+    ["Satuan", "Opsional. Satuan jual (misalnya Tablet, Tube, PCS), hanya dipakai untuk barang baru. Kosong = tanpa satuan."],
     ["", ""],
     ["Catatan", `Item yang sudah ada di inventori unit dilewati (stok tidak diubah), jadi file yang sama aman diunggah dua kali. Maksimal ${MAX_UNIT_ITEM_ROWS} baris per impor. Hanya inventori unit yang diterima, bukan inventori farmasi.`],
   ];

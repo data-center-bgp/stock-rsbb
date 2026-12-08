@@ -21,7 +21,7 @@ export default async function UnitItemImportPage() {
     <DesktopOnly>
       <PageHeader
         title="Impor Item Unit"
-        description="Isi daftar item awal inventori unit dari Excel, supaya unit bisa langsung mulai mencatat. Item dipilih dari katalog; stok awal boleh diisi."
+        description="Isi daftar item awal inventori unit dari Excel, supaya unit bisa langsung mulai mencatat. Barang yang belum ada di katalog ikut ditambahkan ke katalog; stok awal boleh diisi."
         actions={
           <a href="/impor-item/template" download className={`${secondaryButtonClass} h-10 px-4 text-sm`}>
             Unduh templat

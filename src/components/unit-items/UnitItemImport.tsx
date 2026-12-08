@@ -27,7 +27,7 @@ export function UnitItemImport({ units, held }: { units: { id_gudang: number; na
   const [busy, setBusy] = useState<"check" | "import" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [onlyProblems, setOnlyProblems] = useState(false);
-  const [done, setDone] = useState<{ added: number; skipped: number; fileName: string } | null>(null);
+  const [done, setDone] = useState<{ added: number; skipped: number; newItems: number; fileName: string } | null>(null);
   const [total, setTotal] = useState(held);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -61,7 +61,7 @@ export function UnitItemImport({ units, held }: { units: { id_gudang: number; na
     setBusy(null);
     if (!result) return setError("Tidak dapat terhubung ke server. Periksa koneksi Anda.");
     if (!result.ok) return setError(result.error);
-    setDone({ added: result.added, skipped: result.skipped, fileName: data.fileName });
+    setDone({ added: result.added, skipped: result.skipped, newItems: result.newItems, fileName: data.fileName });
     setTotal((t) => t + result.added);
     setData(null);
   }
@@ -82,6 +82,7 @@ export function UnitItemImport({ units, held }: { units: { id_gudang: number; na
       {done && (
         <Alert tone="success">
           {numberFormat.format(done.added)} item dari {done.fileName} ditambahkan ke inventori unit
+          {done.newItems > 0 ? ` (${numberFormat.format(done.newItems)} di antaranya barang baru, kini ada di katalog)` : ""}
           {done.skipped > 0 ? `; ${numberFormat.format(done.skipped)} sudah ada dan dilewati` : ""}. Label QR bisa dicetak dari
           menu Label QR.
         </Alert>
@@ -130,6 +131,11 @@ export function UnitItemImport({ units, held }: { units: { id_gudang: number; na
             {summary.add > 0 && (
               <span className={`rounded-full px-2.5 py-1 font-medium ${STATUS.add.className}`}>
                 {summary.add} ditambah ke {summary.units} inventori
+              </span>
+            )}
+            {summary.newItems > 0 && (
+              <span className={`rounded-full px-2.5 py-1 font-medium ${STATUS.add.className}`}>
+                {summary.newItems} barang baru ke katalog
               </span>
             )}
             {summary.exists > 0 && (
