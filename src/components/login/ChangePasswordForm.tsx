@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { changeFirstPassword } from "@/app/ganti-password/actions";
 import { EyeIcon, EyeOffIcon, LockIcon, SpinnerIcon } from "@/components/icons";
 import { Alert, inputClass, primaryButtonClass } from "@/components/ui";
 import { MIN_PASSWORD_LENGTH, validateNewPassword } from "@/lib/passwords";
 
 export function ChangePasswordForm() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
@@ -31,9 +29,10 @@ export function ChangePasswordForm() {
         setLoading(false);
         return;
       }
-      // Same landing as after signing in: phones are for data input, the dashboard is a desktop page.
-      router.replace(matchMedia("(min-width: 1024px)").matches ? "/dashboard" : "/input");
-      router.refresh();
+      // A full page load, not a client navigation: the session was replaced on the server, so
+      // the page must start over instead of reusing the old session held in memory. Landing as
+      // after signing in: phones are for data input, the dashboard is a desktop page.
+      window.location.assign(result.signedIn ? (matchMedia("(min-width: 1024px)").matches ? "/dashboard" : "/input") : "/login");
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");
       setLoading(false);

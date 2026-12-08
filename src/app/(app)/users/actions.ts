@@ -77,17 +77,37 @@ export async function resetUserPassword(userId: string): Promise<Result<{ passwo
 
 const ROLES = ["staff", "manager", "finance", "master"] as const;
 
+/** The auth user with this email (the auth is shared with other apps), or null. */
+async function findAuthUserByEmail(admin: ReturnType<typeof createAdminClient>, email: string) {
+  const perPage = 1000;
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(error.message);
+    const found = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (found) return found;
+    if (data.users.length < perPage) return null;
+  }
+  return null;
+}
+
+type Created =
+  | { ok: true; existing: false; email: string; fullName: string; password: string }
+  | { ok: true; existing: true; email: string; fullName: string }
+  | { ok: false; error: string };
+
 /**
- * Creates a login with a one-time password and its profile (name, role, inventory) in one go.
- * The person has to choose their own password when they first sign in. The password is
- * returned once, for the master to hand over.
+ * Adds a person to the app: a login plus its profile (name, role, inventory).
+ * - New email: creates the login with a one-time password, returned once for the master to hand
+ *   over; the person has to choose their own password when they first sign in.
+ * - Email that already has a login (the auth is shared with other apps): only the profile is
+ *   added. Their password is left alone, so they sign in with the one they already have.
  */
 export async function createUser(input: {
   fullName: string;
   email: string;
   role: string;
   unitId: number | null;
-}): Promise<Result<{ email: string; fullName: string; password: string }>> {
+}): Promise<Created> {
   const { user, profile } = await getSession();
   if (!user || profile?.role !== "master") return { ok: false, error: "Hanya master yang dapat membuat akun pengguna." };
 
@@ -112,7 +132,20 @@ export async function createUser(input: {
     });
     if (error || !data.user) {
       const taken = error?.code === "email_exists" || /already|registered|exists/i.test(error?.message ?? "");
-      return { ok: false, error: taken ? "Email itu sudah dipakai akun lain." : `Gagal membuat akun: ${error?.message ?? "tidak diketahui"}` };
+      if (!taken) return { ok: false, error: `Gagal membuat akun: ${error?.message ?? "tidak diketahui"}` };
+
+      // The email already has a login: add only the profile, and don't touch their password.
+      const existing = await findAuthUserByEmail(admin, email);
+      if (!existing) return { ok: false, error: "Email itu sudah dipakai, tetapi akunnya tidak ditemukan. Coba lagi." };
+      if (await targetExists(admin, existing.id)) {
+        return { ok: false, error: "Pengguna dengan email itu sudah ada di daftar. Atur peran dan inventorinya di barisnya." };
+      }
+      const { error: profileError } = await admin
+        .from("profiles")
+        .insert({ id: existing.id, email, full_name: fullName, role, id_gudang: unitId });
+      if (profileError) return { ok: false, error: `Gagal menyimpan profil: ${profileError.message}` };
+      revalidatePath("/users");
+      return { ok: true, existing: true, email, fullName };
     }
     createdId = data.user.id;
 
@@ -130,5 +163,5 @@ export async function createUser(input: {
   }
 
   revalidatePath("/users");
-  return { ok: true, email, fullName, password };
+  return { ok: true, existing: false, email, fullName, password };
 }

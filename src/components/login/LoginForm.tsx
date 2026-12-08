@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, SpinnerIcon } from "@/components/icons";
 import { Alert, inputClass, primaryButtonClass } from "@/components/ui";
+import { MUST_CHANGE_PASSWORD } from "@/lib/passwords";
 
 function toFriendlyError(message: string) {
   if (/invalid login credentials/i.test(message)) return "Email atau password salah.";
@@ -28,10 +29,16 @@ export function LoginForm() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         setError(toFriendlyError(error.message));
         setLoading(false);
+        return;
+      }
+      // One-time password from a master: go straight to choosing a new one. A full page load,
+      // so it doesn't depend on the app layout redirecting in the middle of a client navigation.
+      if (data.user?.app_metadata?.[MUST_CHANGE_PASSWORD] === true) {
+        window.location.assign("/ganti-password");
         return;
       }
       // Phones are for data input; the dashboard is a desktop page.

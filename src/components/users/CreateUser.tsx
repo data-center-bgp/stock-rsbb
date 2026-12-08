@@ -8,7 +8,8 @@ import { Alert, fieldClass, primaryButtonClass, secondaryButtonClass } from "@/c
 import { ROLE_OPTIONS, UNIT_GROUPS, selectClass } from "@/components/users/UserAccessRow";
 
 type Unit = { id_gudang: number; nama_gudang: string; kind: string };
-type Created = { email: string; fullName: string; password: string };
+/** `password` is null when the email already had an account: only the profile was added. */
+type Created = { email: string; fullName: string; password: string | null };
 
 const ROLES = ROLE_OPTIONS.filter((o) => o.value !== "");
 
@@ -56,11 +57,11 @@ export function CreateUser({ units }: { units: Unit[] }) {
       return;
     }
     added.current = true;
-    setCreated({ email: result.email, fullName: result.fullName, password: result.password });
+    setCreated({ email: result.email, fullName: result.fullName, password: result.existing ? null : result.password });
   }
 
   async function copy(kind: "password" | "message") {
-    if (!created) return;
+    if (!created?.password) return;
     const text =
       kind === "password"
         ? created.password
@@ -106,7 +107,20 @@ export function CreateUser({ units }: { units: Unit[] }) {
             </button>
           </div>
 
-          {created ? (
+          {created && created.password === null ? (
+            <div className="flex flex-col gap-3">
+              <Alert tone="success">
+                {created.fullName} ditambahkan ke daftar. Email <strong>{created.email}</strong> sudah punya akun, jadi password-nya tidak
+                diubah: orangnya masuk dengan password yang sudah ia miliki.
+              </Alert>
+              <p className="text-sm text-muted">Bila ia lupa password, buka Kelola akun pada barisnya lalu buat password sementara.</p>
+              <div>
+                <button type="button" onClick={clearForm} className={`${secondaryButtonClass} h-10 px-4 text-sm`}>
+                  Tambah pengguna lain
+                </button>
+              </div>
+            </div>
+          ) : created ? (
             <div className="flex flex-col gap-3">
               <Alert tone="success">
                 Akun {created.fullName} dibuat. Berikan password sementara ini sekarang; setelah jendela ditutup tidak bisa dilihat lagi.

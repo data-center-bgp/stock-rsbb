@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MUST_CHANGE_PASSWORD, validateNewPassword } from "@/lib/passwords";
 
-type Result = { ok: true } | { ok: false; error: string };
+/** `signedIn` is false when the password changed but a fresh session could not be started: sign in again. */
+type Result = { ok: true; signedIn: boolean } | { ok: false; error: string };
 
 /**
  * Sets the person's own password after a master's reset, and lifts the "must change" mark.
@@ -42,5 +43,8 @@ export async function changeFirstPassword(password: string, confirm: string): Pr
     return { ok: false, error: e instanceof Error ? e.message : "Terjadi kesalahan." };
   }
 
-  return { ok: true };
+  // Changing a password through the admin API ends the person's sessions. Sign in again right
+  // here with the new password: this sets fresh session cookies, so they stay signed in.
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password });
+  return { ok: true, signedIn: !signInError };
 }
