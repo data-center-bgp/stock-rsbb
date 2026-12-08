@@ -153,7 +153,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "HP dan tablet: pasang aplikasi dulu",
       "Android: ketuk Pasang, lalu Instal",
       "iPhone: Safari, Bagikan, Tambahkan ke Layar Utama",
-      "Buka dari ikon di layar utama"
+      "Buka dari ikon di layar utama",
+      "Password sementara dari master: buat password baru saat masuk pertama"
     ],
     "layout": "phones",
     "slideImages": [
@@ -185,7 +186,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "intro": "Menu dan tombol yang terlihat mengikuti peran akun. Peran diatur master di menu Pengguna.",
     "steps": [],
     "notes": [
-      "Akun baru belum punya peran dan belum melihat data sampai master menyetujuinya."
+      "Akun yang dibuat lewat Tambah pengguna langsung punya peran. Akun yang dibuat langsung di Supabase belum punya peran dan belum melihat data sampai master menyetujuinya."
     ],
     "table": [
       [
@@ -1244,8 +1245,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       }
     ],
     "slide": [
-      "Akun baru muncul setelah masuk sekali",
-      "Atur nama, peran, dan inventori",
+      "Tambah pengguna: nama, email, peran, inventori",
+      "Password sementara tampil sekali, salin dan berikan",
+      "Saat masuk pertama, pengguna membuat password baru sendiri",
+      "Email yang sudah punya akun: cukup ditambahkan, password tetap",
+      "Kelola akun: ubah email atau reset password",
       "Staf terikat ke satu inventori"
     ],
     "layout": "desktop",
@@ -1306,7 +1310,7 @@ export const GUIDE_WORKFLOW: Record<GuideRole, [string, string][]> = {
   "master": [
     [
       "Awal",
-      "Isi daftar item unit (Impor Item Unit), cetak label QR, dan setujui pengguna di menu Pengguna."
+      "Tambahkan pengguna (Pengguna, Tambah pengguna), isi daftar item unit (Impor Item Unit), dan cetak label QR."
     ],
     [
       "Harian",
@@ -1467,7 +1471,18 @@ export const GUIDE_FAQ: { q: string; a: string; roles: GuideRole[] }[] = [
   },
   {
     "q": "Akun saya belum melihat data.",
-    "a": "Akun baru menunggu persetujuan master di menu Pengguna.",
+    "a": "Akun yang dibuat langsung di Supabase menunggu persetujuan master di menu Pengguna: master memberinya peran dan inventori.",
+    "roles": [
+      "master",
+      "staf_farmasi",
+      "staf_unit",
+      "keuangan",
+      "manajer"
+    ]
+  },
+  {
+    "q": "Saya lupa password.",
+    "a": "Minta master membuat password sementara lewat Pengguna, Kelola akun. Saat masuk dengan password itu, Anda membuat password baru sendiri.",
     "roles": [
       "master",
       "staf_farmasi",
