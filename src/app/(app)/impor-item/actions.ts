@@ -21,6 +21,8 @@ import type { AppSupabaseClient } from "@/lib/supabase/types";
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 const NOT_MASTER = "Hanya master yang dapat mengimpor daftar item unit.";
+const EMPTY_CATALOG =
+  "Katalog barang masih kosong, jadi belum ada barang yang bisa ditambahkan ke unit. Isi katalog barang dulu (impor katalog dari templat rumah sakit), lalu unggah ulang file ini.";
 const PAGE = 1000; // the API returns at most 1000 rows a request
 
 async function requireMaster() {
@@ -95,6 +97,8 @@ export async function checkUnitItemsFile(
   const rows = toRawItemRows(body, column);
   try {
     const ref = await loadReference(session.supabase);
+    // Every row would fail with "not in the catalog"; say what is actually wrong.
+    if (!ref.items.length) return { ok: false, error: EMPTY_CATALOG };
     const { checked } = planUnitItems(rows, ref.units, ref.items, ref.existing, defaultUnit);
     return { ok: true, rows, checked, summary: summarizeItems(checked) };
   } catch (e) {

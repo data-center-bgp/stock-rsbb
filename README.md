@@ -25,7 +25,7 @@ https://claude.ai/artifact/KnPDEWNnH3jULDxhCey3iZ
 6. Create at least one test user: dashboard → **Authentication → Users → Add user** (there's no self-signup flow — see Structure below).
 7. Seed real data from a unit's template spreadsheet — two ways to do this, same result:
    - Via the API: `npm run import:inventory -- "D:\template-stock-opname-352.xlsx"` (needs step 2 done and PostgREST to have picked it up).
-   - Straight into Postgres, bypassing the API entirely: `npm run generate-import-sql -- "D:\template-stock-opname-352.xlsx" supabase/seed-352.sql`, then paste that file's contents into the SQL Editor and run it. Useful if step 2 is lagging (exposed-schema changes don't always propagate instantly) — the SQL Editor talks directly to Postgres either way.
+   - Straight into Postgres, bypassing the API entirely: `npm run generate-import-sql -- "D:\template-stock-opname-352.xlsx" supabase/seed-352.sql`, then paste that file's contents into the SQL Editor and run it (for the hospital's project, run it as `NEXT_PUBLIC_DB_SCHEMA=stock npm run generate-import-sql -- ...` so the SQL targets the `stock` schema). Useful if step 2 is lagging (exposed-schema changes don't always propagate instantly) — the SQL Editor talks directly to Postgres either way.
    - Repeat per unit file; both are safe to re-run on the same file.
    - `npm run verify:import` afterward prints row counts per table plus one sample row, either way.
 
