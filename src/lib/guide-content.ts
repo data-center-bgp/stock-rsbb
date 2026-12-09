@@ -276,12 +276,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "who": "Semua peran",
     "intro": "Stok terkini setiap item, dijumlahkan di semua inventori atau dirinci per inventori.",
     "steps": [
-      "Tab <b>Semua Stok</b>: satu baris per item, dengan kolom Total, Farmasi, dan Di Unit.",
+      "Tab <b>Semua Stok</b>: satu baris per item, dengan kolom ID Barang, Total, Farmasi, dan Di Unit.",
       "Saring dengan <b>Status</b> (Tersedia atau Habis) dan <b>Sebaran</b> (hanya yang ada di unit).",
       "Klik sebuah item untuk melihat stoknya di tiap inventori.",
       "Tab <b>Per Inventori</b>: pilih satu inventori untuk melihat semua itemnya, lengkap dengan lokasi."
     ],
-    "notes": [],
+    "notes": [
+      "Master dapat memperbaiki nama barang: klik item di Semua Stok, lalu <b>Ubah nama barang</b>. ID Barang dikunci dan tidak dapat diubah, supaya impor dan data RS tetap cocok."
+    ],
     "table": null,
     "images": [
       {

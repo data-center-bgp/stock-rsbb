@@ -26,7 +26,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       />
       {!staffUnit && <StockTabs tab={tab} />}
       {tab === "semua" ? (
-        <AllStock supabase={supabase} params={params} />
+        <AllStock supabase={supabase} params={params} canRename={profile?.role === "master"} />
       ) : (
         <InventoryStock supabase={supabase} params={params} />
       )}

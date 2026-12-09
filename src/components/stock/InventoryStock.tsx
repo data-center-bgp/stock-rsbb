@@ -12,7 +12,7 @@ type InventoryRow = {
   id_inventory: number;
   qr_token: string;
   current_qty: number;
-  item: { nama: string; satuan_jual: string };
+  item: { nama: string; satuan_jual: string; id_barang_source: number | null };
   unit: { nama_gudang: string } | null;
   location: { nama_lokasi: string } | null;
   stock_transaction: { created_at: string }[];
@@ -29,7 +29,7 @@ export async function InventoryStock({ supabase, params }: { supabase: AppSupaba
   let inventoryQuery = supabase
     .from("inventory")
     .select(
-      "id_inventory, qr_token, current_qty, item:id_barang!inner(nama, satuan_jual), unit:id_gudang(nama_gudang), location:id_lokasi(nama_lokasi), stock_transaction(created_at)",
+      "id_inventory, qr_token, current_qty, item:id_barang!inner(nama, satuan_jual, id_barang_source), unit:id_gudang(nama_gudang), location:id_lokasi(nama_lokasi), stock_transaction(created_at)",
       { count: "exact" },
     );
   if (q) inventoryQuery = inventoryQuery.ilike("item.nama", likePattern(q));
@@ -69,9 +69,10 @@ export async function InventoryStock({ supabase, params }: { supabase: AppSupaba
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead>
             <tr className="border-y border-border bg-surface-muted text-left text-xs font-medium text-muted">
+              <th className="px-5 py-3 font-medium">ID Barang</th>
               <th className="px-5 py-3 font-medium">Item</th>
               <th className="px-5 py-3 font-medium">Lokasi</th>
               <th className="px-5 py-3 text-right font-medium">Stok</th>
@@ -85,6 +86,7 @@ export async function InventoryStock({ supabase, params }: { supabase: AppSupaba
               const lastTx = row.stock_transaction[0]?.created_at;
               return (
                 <tr key={row.id_inventory} className="border-b border-border last:border-b-0 hover:bg-surface-muted/60">
+                  <td className="px-5 py-3 tabular-nums text-muted">{row.item.id_barang_source ?? "—"}</td>
                   <td className="px-5 py-3">
                     <p className="font-medium">{row.item.nama}</p>
                     <p className="text-xs text-muted">{row.item.satuan_jual}</p>

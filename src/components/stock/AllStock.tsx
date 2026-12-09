@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 import { Pagination } from "@/components/Pagination";
 import { InventoryFilters } from "@/components/stock/InventoryFilters";
+import { RenameItem } from "@/components/stock/RenameItem";
 import { STOCK_PAGE_SIZE, likePattern, parseStockParams, stockHref, type StockSearchParams } from "@/components/stock/params";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/icons";
 import { Alert, StockStatus, cardClass, secondaryButtonClass } from "@/components/ui";
@@ -29,12 +30,20 @@ type Holder = {
 };
 
 const numberFormat = new Intl.NumberFormat("id-ID");
-// Name, total, pharmacy, units, status, chevron.
-const columns = "grid grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_6rem_1.5rem] items-center gap-4";
+// ID Barang, name, total, pharmacy, units, status, chevron.
+const columns = "grid grid-cols-[5.5rem_minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_6rem_1.5rem] items-center gap-4";
 
 // Semua Stok: each item once, with its stock over all inventories; open a row
 // to see which inventory holds how much.
-export async function AllStock({ supabase, params }: { supabase: AppSupabaseClient; params: StockSearchParams }) {
+export async function AllStock({
+  supabase,
+  params,
+  canRename,
+}: {
+  supabase: AppSupabaseClient;
+  params: StockSearchParams;
+  canRename: boolean; // master: may change an item's name (never its ID)
+}) {
   const { q, status, sebaran, page } = parseStockParams(params);
   const from = (page - 1) * STOCK_PAGE_SIZE;
 
@@ -52,14 +61,23 @@ export async function AllStock({ supabase, params }: { supabase: AppSupabaseClie
   const total = res.count ?? 0;
 
   // Where each of this page's items sits: pharmacy inventories first, then units by name.
+  // ...and each one's ID Barang (the RS's own ID; item_stock doesn't carry it).
   const holdersByItem = new Map<number, Holder[]>();
+  const sourceIdByItem = new Map<number, number | null>();
   let holdersError: { message: string } | null = null;
   if (rows.length) {
-    const holdersRes = await supabase
-      .from("inventory")
-      .select("id_barang, id_inventory, qr_token, current_qty, unit:id_gudang(nama_gudang, kind), location:id_lokasi(nama_lokasi)")
-      .in("id_barang", rows.map((r) => r.id_barang));
-    holdersError = holdersRes.error;
+    const ids = rows.map((r) => r.id_barang);
+    const [holdersRes, itemsRes] = await Promise.all([
+      supabase
+        .from("inventory")
+        .select("id_barang, id_inventory, qr_token, current_qty, unit:id_gudang(nama_gudang, kind), location:id_lokasi(nama_lokasi)")
+        .in("id_barang", ids),
+      supabase.from("item").select("id_barang, id_barang_source").in("id_barang", ids),
+    ]);
+    holdersError = holdersRes.error ?? itemsRes.error;
+    for (const it of (itemsRes.data ?? []) as { id_barang: number; id_barang_source: number | null }[]) {
+      sourceIdByItem.set(it.id_barang, it.id_barang_source);
+    }
     for (const h of (holdersRes.data ?? []) as unknown as Holder[]) {
       holdersByItem.set(h.id_barang, [...(holdersByItem.get(h.id_barang) ?? []), h]);
     }
@@ -90,8 +108,9 @@ export async function AllStock({ supabase, params }: { supabase: AppSupabaseClie
       )}
 
       <div className="overflow-x-auto">
-        <div className="min-w-[820px]">
+        <div className="min-w-[900px]">
           <div className={`${columns} border-y border-border bg-surface-muted px-5 py-3 text-xs font-medium text-muted`}>
+            <span>ID Barang</span>
             <span>Item</span>
             <span className="text-right">Total</span>
             <span className="text-right">Farmasi</span>
@@ -103,12 +122,14 @@ export async function AllStock({ supabase, params }: { supabase: AppSupabaseClie
           <ul>
             {rows.map((row) => {
               const holders = holdersByItem.get(row.id_barang) ?? [];
+              const sourceId = sourceIdByItem.get(row.id_barang) ?? null;
               return (
                 <li key={row.id_barang} className="border-b border-border last:border-b-0">
                   <details className="group">
                     <summary
                       className={`${columns} cursor-pointer list-none px-5 py-3 hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden`}
                     >
+                      <span className="tabular-nums text-muted">{sourceId ?? "—"}</span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{row.item_nama}</span>
                         <span className="block text-xs text-muted">{row.satuan_jual}</span>
@@ -129,6 +150,11 @@ export async function AllStock({ supabase, params }: { supabase: AppSupabaseClie
                     </summary>
 
                     <div className="bg-surface-muted/40 px-5 pb-4 pt-1">
+                      {canRename && (
+                        <div className="py-2">
+                          <RenameItem idBarang={row.id_barang} sourceId={sourceId} nama={row.item_nama} />
+                        </div>
+                      )}
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="text-left text-xs font-medium text-muted">
