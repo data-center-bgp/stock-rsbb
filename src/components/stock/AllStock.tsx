@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 import { Pagination } from "@/components/Pagination";
 import { InventoryFilters } from "@/components/stock/InventoryFilters";
+import { ItemActive } from "@/components/stock/ItemActive";
 import { RenameItem } from "@/components/stock/RenameItem";
 import { STOCK_PAGE_SIZE, likePattern, parseStockParams, stockHref, type StockSearchParams } from "@/components/stock/params";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/icons";
-import { Alert, StockStatus, cardClass, secondaryButtonClass } from "@/components/ui";
+import { Alert, InactiveBadge, StockStatus, cardClass, secondaryButtonClass } from "@/components/ui";
 import type { UnitKind } from "@/lib/types";
 
 // One row of stock_rsbb.item_stock (0014): an item summed over every inventory.
@@ -18,6 +19,7 @@ type ItemStockRow = {
   farmasi_qty: number;
   unit_qty: number;
   unit_count: number;
+  is_active: boolean;
 };
 
 type Holder = {
@@ -42,9 +44,9 @@ export async function AllStock({
 }: {
   supabase: AppSupabaseClient;
   params: StockSearchParams;
-  canRename: boolean; // master: may change an item's name (never its ID)
+  canRename: boolean; // master: may change an item's name (never its ID) and switch it on or off
 }) {
-  const { q, status, sebaran, page } = parseStockParams(params);
+  const { q, status, sebaran, barang, page } = parseStockParams(params);
   const from = (page - 1) * STOCK_PAGE_SIZE;
 
   let query = supabase.from("item_stock").select("*", { count: "exact" });
@@ -52,6 +54,7 @@ export async function AllStock({
   if (status === "habis") query = query.lte("total_qty", 0);
   if (status === "tersedia") query = query.gt("total_qty", 0);
   if (sebaran === "unit") query = query.gt("unit_qty", 0);
+  if (barang !== "semua") query = query.eq("is_active", barang === "aktif");
 
   const res = await query.order("item_nama").order("id_barang").range(from, from + STOCK_PAGE_SIZE - 1);
   // Page past the end: back to the first page (see InventoryStock).
@@ -131,7 +134,10 @@ export async function AllStock({
                     >
                       <span className="tabular-nums text-muted">{sourceId ?? "—"}</span>
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{row.item_nama}</span>
+                        <span className="block truncate font-medium">
+                          {row.item_nama}
+                          {!row.is_active && <InactiveBadge />}
+                        </span>
                         <span className="block text-xs text-muted">{row.satuan_jual}</span>
                       </span>
                       <span className="text-right tabular-nums">
@@ -151,8 +157,9 @@ export async function AllStock({
 
                     <div className="bg-surface-muted/40 px-5 pb-4 pt-1">
                       {canRename && (
-                        <div className="py-2">
+                        <div className="flex flex-wrap items-start gap-2 py-2">
                           <RenameItem idBarang={row.id_barang} sourceId={sourceId} nama={row.item_nama} />
+                          <ItemActive idBarang={row.id_barang} nama={row.item_nama} active={row.is_active} totalQty={row.total_qty} />
                         </div>
                       )}
                       <table className="w-full text-sm">
@@ -199,7 +206,7 @@ export async function AllStock({
 
         {!rows.length && !error && (
           <p className="px-5 py-12 text-center text-sm text-muted">
-            {q || status || sebaran ? "Tidak ada item yang cocok dengan filter." : "Belum ada data stok."}
+            {q || status || sebaran || barang !== "aktif" ? "Tidak ada item yang cocok dengan filter." : "Belum ada data stok."}
           </p>
         )}
       </div>

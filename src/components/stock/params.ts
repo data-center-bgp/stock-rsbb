@@ -7,6 +7,7 @@ export type StockSearchParams = {
   status?: string;
   unit?: string; // Per Inventori: one inventory
   sebaran?: string; // Semua Stok: "unit" = only items that are in a unit
+  barang?: string; // "nonaktif" = only inactive items, "semua" = both; otherwise only active ones
   page?: string;
 };
 
@@ -24,6 +25,7 @@ export function parseStockParams(params: StockSearchParams) {
     status: params.status === "habis" || params.status === "tersedia" ? params.status : null,
     unit: /^\d+$/.test(params.unit ?? "") ? params.unit! : null,
     sebaran: params.sebaran === "unit" ? ("unit" as const) : null,
+    barang: params.barang === "nonaktif" || params.barang === "semua" ? params.barang : ("aktif" as const),
     page: Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1),
   };
 }

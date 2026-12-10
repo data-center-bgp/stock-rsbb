@@ -59,8 +59,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const [movement, unitsRes, totalRes, outRes, txRes, varianceRes] = await Promise.all([
     loadMovement(supabase, filters),
     supabase.from("unit").select("id_gudang, nama_gudang").order("nama_gudang"),
-    supabase.from("inventory").select("id_inventory", { count: "exact", head: true }),
-    supabase.from("inventory").select("id_inventory", { count: "exact", head: true }).lte("current_qty", 0),
+    // Inactive items (0022) are not counted.
+    supabase.from("inventory").select("id_inventory, item:id_barang!inner(is_active)", { count: "exact", head: true }).eq("item.is_active", true),
+    supabase
+      .from("inventory")
+      .select("id_inventory, item:id_barang!inner(is_active)", { count: "exact", head: true })
+      .eq("item.is_active", true)
+      .lte("current_qty", 0),
     supabase
       .from("stock_transaction")
       .select("id_transaction", { count: "exact", head: true })

@@ -22,11 +22,18 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
 
   if (!unit || !/^\d+$/.test(unit)) {
-    const { data, error } = await supabase
-      .from("unit")
-      .select("id_gudang, nama_gudang, inventory(count)")
-      .order("nama_gudang");
-    const units = (data ?? []) as unknown as UnitRow[];
+    const { data, error } = await supabase.from("unit").select("id_gudang, nama_gudang").order("nama_gudang");
+    // Same as the label sheet: inactive items (0022) are not counted.
+    const counts = await Promise.all(
+      (data ?? []).map((u) =>
+        supabase
+          .from("inventory")
+          .select("id_inventory, item:id_barang!inner(is_active)", { count: "exact", head: true })
+          .eq("id_gudang", u.id_gudang)
+          .eq("item.is_active", true),
+      ),
+    );
+    const units: UnitRow[] = (data ?? []).map((u, i) => ({ ...u, inventory: [{ count: counts[i].count ?? 0 }] }));
 
     return (
       <DesktopOnly>
@@ -68,7 +75,8 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase
         .from("inventory")
-        .select("id_inventory, qr_token, item:id_barang(nama, satuan_jual), location:id_lokasi(nama_lokasi)")
+        .select("id_inventory, qr_token, item:id_barang!inner(nama, satuan_jual, is_active), location:id_lokasi(nama_lokasi)")
+        .eq("item.is_active", true) // an inactive item (0022) gets no new label
         .eq("id_gudang", unit)
         .order("id_inventory")
         .range(from, from + PAGE - 1);

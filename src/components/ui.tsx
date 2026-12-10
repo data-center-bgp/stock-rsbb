@@ -58,6 +58,15 @@ export function Alert({ tone, children }: { tone: keyof typeof alertTones; child
   );
 }
 
+/** Next to the name of an item a master has switched off ("Tidak aktif"). */
+export function InactiveBadge() {
+  return (
+    <span className="ml-2 inline-flex rounded-full bg-zinc-500/15 px-2 py-0.5 align-middle text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+      Nonaktif
+    </span>
+  );
+}
+
 export function StockStatus({ qty }: { qty: number }) {
   return qty > 0 ? (
     <span className="inline-flex rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">

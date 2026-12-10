@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ArrowRightIcon, PackageIcon, SearchIcon, SpinnerIcon } from "@/components/icons";
-import { Alert, fieldClass } from "@/components/ui";
+import { Alert, InactiveBadge, fieldClass } from "@/components/ui";
 import type { InputMode } from "@/lib/input-mode";
 import type { UnitKind } from "@/lib/types";
 
@@ -12,10 +12,10 @@ type InventoryHit = {
   id_inventory: number;
   qr_token: string;
   current_qty: number;
-  item: { id_barang: number; nama: string; satuan_jual: string };
+  item: { id_barang: number; nama: string; satuan_jual: string; is_active: boolean };
   location: { nama_lokasi: string } | null;
 };
-type CatalogHit = { id_barang: number; nama: string; satuan_jual: string };
+type CatalogHit = { id_barang: number; nama: string; satuan_jual: string; is_active: boolean };
 
 const LIMIT = 30;
 const QUERY_KEYS = { opname: "opname:q", pemakaian: "pemakaian:q" }; // keep the search when coming back from an item
@@ -69,16 +69,19 @@ export function OpnameItemSearch({
       setLoading(true);
       setError(null);
       const supabase = createClient();
+      // Stock Opname also finds inactive items (0022): one that is in use again can be counted or
+      // added to a unit, and counting it switches it back on. Pemakaian leaves them out.
       let invQuery = supabase
         .from("inventory")
-        .select("id_inventory, qr_token, current_qty, item:id_barang!inner(id_barang, nama, satuan_jual), location:id_lokasi(nama_lokasi)")
+        .select("id_inventory, qr_token, current_qty, item:id_barang!inner(id_barang, nama, satuan_jual, is_active), location:id_lokasi(nama_lokasi)")
         .eq("id_gudang", gudang)
         .limit(LIMIT);
+      if (mode === "pemakaian") invQuery = invQuery.eq("item.is_active", true);
       if (q) invQuery = invQuery.ilike("item.nama", likePattern(q));
       const [inv, cat] = await Promise.all([
         invQuery,
         canAdd && q.length >= 2
-          ? supabase.from("item").select("id_barang, nama, satuan_jual").ilike("nama", likePattern(q)).order("nama").limit(LIMIT)
+          ? supabase.from("item").select("id_barang, nama, satuan_jual, is_active").ilike("nama", likePattern(q)).order("nama").limit(LIMIT)
           : Promise.resolve({ data: [] as CatalogHit[], error: null }),
       ]);
       if (id !== requestId.current) return; // a newer search is on its way
@@ -145,7 +148,10 @@ export function OpnameItemSearch({
                     className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-surface-muted"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{hit.item.nama}</span>
+                      <span className="block truncate text-sm font-medium">
+                        {hit.item.nama}
+                        {!hit.item.is_active && <InactiveBadge />}
+                      </span>
                       <span className="block truncate text-xs text-muted">
                         {hit.location?.nama_lokasi} · Stok {numberFormat.format(hit.current_qty)} {hit.item.satuan_jual}
                       </span>
@@ -184,7 +190,10 @@ export function OpnameItemSearch({
                 >
                   <PackageIcon className="size-4 shrink-0 text-muted" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{item.nama}</span>
+                    <span className="block truncate text-sm">
+                      {item.nama}
+                      {!item.is_active && <InactiveBadge />}
+                    </span>
                     <span className="block text-xs text-muted">{item.satuan_jual}</span>
                   </span>
                   {adding === item.id_barang ? (

@@ -6,13 +6,13 @@ import { Pagination } from "@/components/Pagination";
 import { InventoryFilters } from "@/components/stock/InventoryFilters";
 import { STOCK_PAGE_SIZE, likePattern, parseStockParams, stockHref, type StockSearchParams } from "@/components/stock/params";
 import { ArrowRightIcon } from "@/components/icons";
-import { Alert, StockStatus, cardClass, secondaryButtonClass } from "@/components/ui";
+import { Alert, InactiveBadge, StockStatus, cardClass, secondaryButtonClass } from "@/components/ui";
 
 type InventoryRow = {
   id_inventory: number;
   qr_token: string;
   current_qty: number;
-  item: { nama: string; satuan_jual: string; id_barang_source: number | null };
+  item: { nama: string; satuan_jual: string; id_barang_source: number | null; is_active: boolean };
   unit: { nama_gudang: string } | null;
   location: { nama_lokasi: string } | null;
   stock_transaction: { created_at: string }[];
@@ -23,19 +23,20 @@ const numberFormat = new Intl.NumberFormat("id-ID");
 // Per Inventori: every inventory row with its current stock — search,
 // status/inventory filters and paging, all in the URL.
 export async function InventoryStock({ supabase, params }: { supabase: AppSupabaseClient; params: StockSearchParams }) {
-  const { q, status, unit, page } = parseStockParams(params);
+  const { q, status, unit, barang, page } = parseStockParams(params);
   const from = (page - 1) * STOCK_PAGE_SIZE;
 
   let inventoryQuery = supabase
     .from("inventory")
     .select(
-      "id_inventory, qr_token, current_qty, item:id_barang!inner(nama, satuan_jual, id_barang_source), unit:id_gudang(nama_gudang), location:id_lokasi(nama_lokasi), stock_transaction(created_at)",
+      "id_inventory, qr_token, current_qty, item:id_barang!inner(nama, satuan_jual, id_barang_source, is_active), unit:id_gudang(nama_gudang), location:id_lokasi(nama_lokasi), stock_transaction(created_at)",
       { count: "exact" },
     );
   if (q) inventoryQuery = inventoryQuery.ilike("item.nama", likePattern(q));
   if (status === "habis") inventoryQuery = inventoryQuery.lte("current_qty", 0);
   if (status === "tersedia") inventoryQuery = inventoryQuery.gt("current_qty", 0);
   if (unit) inventoryQuery = inventoryQuery.eq("id_gudang", unit);
+  if (barang !== "semua") inventoryQuery = inventoryQuery.eq("item.is_active", barang === "aktif");
 
   const [inventoryRes, unitsRes] = await Promise.all([
     inventoryQuery
@@ -88,7 +89,10 @@ export async function InventoryStock({ supabase, params }: { supabase: AppSupaba
                 <tr key={row.id_inventory} className="border-b border-border last:border-b-0 hover:bg-surface-muted/60">
                   <td className="px-5 py-3 tabular-nums text-muted">{row.item.id_barang_source ?? "—"}</td>
                   <td className="px-5 py-3">
-                    <p className="font-medium">{row.item.nama}</p>
+                    <p className="font-medium">
+                      {row.item.nama}
+                      {!row.item.is_active && <InactiveBadge />}
+                    </p>
                     <p className="text-xs text-muted">{row.item.satuan_jual}</p>
                   </td>
                   <td className="px-5 py-3">
@@ -116,7 +120,7 @@ export async function InventoryStock({ supabase, params }: { supabase: AppSupaba
 
         {!rows.length && !error && (
           <p className="px-5 py-12 text-center text-sm text-muted">
-            {q || status || unit ? "Tidak ada item yang cocok dengan filter." : "Belum ada data stok."}
+            {q || status || unit || barang !== "aktif" ? "Tidak ada item yang cocok dengan filter." : "Belum ada data stok."}
           </p>
         )}
       </div>

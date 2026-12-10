@@ -48,8 +48,9 @@ export default async function MutasiTablePage({
     const from = (page - 1) * PAGE_SIZE;
     const { data, count, error } = await supabase
       .from("inventory")
-      .select("id_inventory, current_qty, item:id_barang!inner(nama, satuan_jual), location:id_lokasi(nama_lokasi)", { count: "exact" })
+      .select("id_inventory, current_qty, item:id_barang!inner(nama, satuan_jual, is_active), location:id_lokasi(nama_lokasi)", { count: "exact" })
       .eq("id_gudang", current.id_gudang)
+      .eq("item.is_active", true) // inactive items (0022) are left out
       .ilike("item.nama", `%${q.replace(/[\\%_]/g, "\\$&")}%`)
       .order("item(nama)")
       .order("id_inventory")

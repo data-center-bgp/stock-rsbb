@@ -149,12 +149,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       }
     ],
     "slide": [
-      "Masuk dengan akun dari admin",
-      "HP dan tablet: pasang aplikasi dulu",
+      "Masuk dengan akun dari admin; ganti password sementara",
+      "HP dan tablet: pasang aplikasi, buka dari ikonnya",
       "Android: ketuk Pasang, lalu Instal",
-      "iPhone: Safari, Bagikan, Tambahkan ke Layar Utama",
-      "Buka dari ikon di layar utama",
-      "Password sementara dari master: buat password baru saat masuk pertama"
+      "iPhone: Safari, Bagikan, Tambahkan ke Layar Utama"
     ],
     "layout": "phones",
     "slideImages": [
@@ -235,7 +233,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Cari nama item, atau pilih satu inventori. Centang <b>Tampilkan item tanpa mutasi</b> untuk melihat semuanya."
     ],
     "notes": [
-      "Di bawah angka tiap item ada rinciannya: berapa dari mutasi, berapa dari opname, berapa dari penyesuaian."
+      "Di bawah angka tiap item ada rinciannya: berapa dari mutasi, berapa dari opname, berapa dari penyesuaian.",
+      "Kartu <b>Total Item</b> dan <b>Stok Habis</b> tidak menghitung barang yang dinonaktifkan."
     ],
     "table": null,
     "images": [
@@ -277,12 +276,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     "intro": "Stok terkini setiap item, dijumlahkan di semua inventori atau dirinci per inventori.",
     "steps": [
       "Tab <b>Semua Stok</b>: satu baris per item, dengan kolom ID Barang, Total, Farmasi, dan Di Unit.",
-      "Saring dengan <b>Status</b> (Tersedia atau Habis) dan <b>Sebaran</b> (hanya yang ada di unit).",
+      "Saring dengan <b>Status</b> (Tersedia atau Habis), <b>Barang</b> (aktif, nonaktif, atau semua), dan <b>Sebaran</b> (hanya yang ada di unit).",
       "Klik sebuah item untuk melihat stoknya di tiap inventori.",
       "Tab <b>Per Inventori</b>: pilih satu inventori untuk melihat semua itemnya, lengkap dengan lokasi."
     ],
     "notes": [
-      "Master dapat memperbaiki nama barang: klik item di Semua Stok, lalu <b>Ubah nama barang</b>. ID Barang dikunci dan tidak dapat diubah, supaya impor dan data RS tetap cocok."
+      "Master dapat memperbaiki nama barang: klik item di Semua Stok, lalu <b>Ubah nama barang</b>. ID Barang dikunci dan tidak dapat diubah, supaya impor dan data RS tetap cocok.",
+      "Barang yang tidak dipakai lagi dapat dinonaktifkan: klik item di Semua Stok, lalu <b>Nonaktifkan barang</b>. Hanya barang yang stoknya sudah habis (0) yang bisa dinonaktifkan; selama masih ada stok, barang tetap aktif dan ikut Stock Opname. Barang nonaktif tidak tampil di Data Stok, dashboard, Stock Opname, tabel Mutasi/Pemakaian, dan Label QR, tetapi riwayatnya tetap ada. Tampilkan lagi lewat filter <b>Barang nonaktif</b>, lalu klik <b>Aktifkan kembali</b>. Barang baru otomatis aktif. Pencarian item di Stock Opname tetap menampilkan barang nonaktif (bertanda Nonaktif), jadi barang yang dipakai lagi bisa dihitung atau ditambahkan ke unit; setelah dihitung (atau ada stok masuk), barang otomatis aktif kembali."
     ],
     "table": null,
     "images": [
@@ -295,10 +295,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       }
     ],
     "slide": [
-      "Semua Stok: total, farmasi, dan di unit",
-      "Filter status dan sebaran",
-      "Klik item untuk rincian per inventori",
-      "Per Inventori: isi satu gudang atau unit"
+      "Semua Stok: total, farmasi, di unit; klik untuk rincian",
+      "Filter status, barang aktif/nonaktif, sebaran",
+      "Per Inventori: isi satu gudang atau unit",
+      "Master: ubah nama, nonaktifkan barang stok 0"
     ],
     "layout": "desktop",
     "slideImages": [
@@ -691,7 +691,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
     "notes": [
       "Di inventori farmasi, hitungan tidak mengubah stok sistem. Selisihnya dipakai sebagai dasar mengajukan Penyesuaian.",
-      "Di unit rumah sakit, hitungan langsung menjadi stok unit. Hitungan pertama sebuah item yang belum punya catatan menjadi stok awalnya, tanpa selisih."
+      "Di unit rumah sakit, hitungan langsung menjadi stok unit. Hitungan pertama sebuah item yang belum punya catatan menjadi stok awalnya, tanpa selisih.",
+      "Barang yang dinonaktifkan tidak muncul di <b>Belum dihitung</b> dan tidak ikut jumlah sesi, tetapi barang aktif yang stoknya 0 tetap ikut dihitung (stok baru bisa jadi belum diterima). Barang nonaktif tetap bisa dicari lewat nama: ia bertanda Nonaktif, bisa dihitung atau ditambahkan ke unit, dan hitungan di atas 0 mengaktifkannya kembali."
     ],
     "table": null,
     "images": [
@@ -712,10 +713,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
     "slide": [
       "Buat sesi baru per inventori",
-      "Ketik hasil hitung, selisih langsung terlihat",
-      "Tab Hasil hitung dan Belum dihitung",
+      "Tab Belum dihitung: ketik hasil, selisih langsung terlihat",
       "Selesaikan sesi bila semua sudah dihitung",
-      "Farmasi: selisih jadi dasar penyesuaian. Unit: hitungan jadi stok"
+      "Farmasi: selisih jadi dasar penyesuaian. Unit: hitungan jadi stok",
+      "Barang nonaktif tidak ikut; aktif stok 0 tetap dihitung"
     ],
     "layout": "desktop",
     "slideImages": [
@@ -745,7 +746,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Bila semua selesai, tekan <b>Selesaikan sesi</b>. Sesi yang selesai tidak menerima hitungan baru; <b>Buka kembali</b> bila perlu menambah."
     ],
     "notes": [
-      "Di unit rumah sakit, hitungan langsung menjadi stok unit. Hitungan pertama sebuah item yang belum punya catatan menjadi stok awalnya, tanpa selisih."
+      "Di unit rumah sakit, hitungan langsung menjadi stok unit. Hitungan pertama sebuah item yang belum punya catatan menjadi stok awalnya, tanpa selisih.",
+      "Barang yang dinonaktifkan tidak muncul di <b>Belum dihitung</b> dan tidak ikut jumlah sesi, tetapi barang aktif yang stoknya 0 tetap ikut dihitung (stok baru bisa jadi belum diterima). Barang nonaktif tetap bisa dicari lewat nama: ia bertanda Nonaktif, bisa dihitung atau ditambahkan ke unit, dan hitungan di atas 0 mengaktifkannya kembali."
     ],
     "table": null,
     "images": [
@@ -766,10 +768,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
     "slide": [
       "Buat sesi baru per inventori",
-      "Ketik hasil hitung, selisih langsung terlihat",
-      "Tab Hasil hitung dan Belum dihitung",
+      "Tab Belum dihitung: ketik hasil, selisih langsung terlihat",
       "Selesaikan sesi bila semua sudah dihitung",
-      "Farmasi: selisih jadi dasar penyesuaian. Unit: hitungan jadi stok"
+      "Farmasi: selisih jadi dasar penyesuaian. Unit: hitungan jadi stok",
+      "Barang nonaktif tidak ikut; aktif stok 0 tetap dihitung"
     ],
     "layout": "desktop",
     "slideImages": [
@@ -1090,7 +1092,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Tempel label di rak. Scan label itu dengan HP untuk membuka layar item."
     ],
     "notes": [
-      "Label memuat alamat aplikasi tempat halaman dibuka. Cetak dari alamat produksi, bukan dari alamat uji."
+      "Label memuat alamat aplikasi tempat halaman dibuka. Cetak dari alamat produksi, bukan dari alamat uji.",
+      "Barang yang dinonaktifkan tidak ikut tercetak. Label lama miliknya tetap bisa discan."
     ],
     "table": null,
     "images": [
@@ -1250,11 +1253,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
     "slide": [
       "Tambah pengguna: nama, email, peran, inventori",
-      "Password sementara tampil sekali, salin dan berikan",
-      "Saat masuk pertama, pengguna membuat password baru sendiri",
-      "Email yang sudah punya akun: cukup ditambahkan, password tetap",
-      "Kelola akun: ubah email atau reset password",
-      "Staf terikat ke satu inventori"
+      "Password sementara tampil sekali; diganti saat masuk pertama",
+      "Email yang sudah punya akun: cukup ditambahkan",
+      "Kelola akun: ubah email atau reset password"
     ],
     "layout": "desktop",
     "slideImages": [
@@ -1331,6 +1332,10 @@ export const GUIDE_WORKFLOW: Record<GuideRole, [string, string][]> = {
     [
       "Pantau",
       "Dashboard dan Pergerakan Stok untuk gambaran, Riwayat untuk bukti."
+    ],
+    [
+      "Barang",
+      "Perbaiki nama, atau nonaktifkan barang yang stoknya sudah 0 dan tidak dipakai lagi (Data Stok, Semua Stok)."
     ]
   ],
   "staf_farmasi": [
@@ -1444,6 +1449,24 @@ export const GUIDE_FAQ: { q: string; a: string; roles: GuideRole[] }[] = [
       "master",
       "staf_farmasi",
       "staf_unit"
+    ]
+  },
+  {
+    "q": "Barang tidak muncul di daftar.",
+    "a": "Barang itu mungkin sudah dinonaktifkan (stoknya 0 dan tidak dipakai lagi). Di Data Stok, pilih filter Barang nonaktif untuk melihatnya. Di Stock Opname, cari namanya; hitungan di atas 0 mengaktifkannya kembali.",
+    "roles": [
+      "master",
+      "staf_farmasi",
+      "staf_unit",
+      "keuangan",
+      "manajer"
+    ]
+  },
+  {
+    "q": "Barang tidak bisa dinonaktifkan.",
+    "a": "Hanya barang yang stoknya 0 di semua inventori yang bisa dinonaktifkan. Selama masih ada stok, barang tetap aktif dan ikut Stock Opname; sesuaikan stoknya dulu bila memang sudah tidak ada.",
+    "roles": [
+      "master"
     ]
   },
   {

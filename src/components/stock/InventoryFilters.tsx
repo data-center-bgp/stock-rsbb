@@ -62,6 +62,16 @@ export function InventoryFilters({ variant, units }: { variant: "inventori" | "s
         <option value="tersedia">Tersedia</option>
         <option value="habis">Habis</option>
       </select>
+      <select
+        aria-label="Filter status barang"
+        value={searchParams.get("barang") ?? ""}
+        onChange={(e) => update({ barang: e.target.value })}
+        className={selectClass}
+      >
+        <option value="">Barang aktif</option>
+        <option value="nonaktif">Barang nonaktif</option>
+        <option value="semua">Semua barang</option>
+      </select>
       {variant === "semua" && (
         <select
           aria-label="Filter sebaran"
