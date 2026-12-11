@@ -73,14 +73,14 @@ export function MutasiTable({
   toolbar: ReactNode;
 }) {
   const types = isUnit ? UNIT_MUTASI_TYPES.filter((t) => t.value === "out_usage") : MUTASI_TYPES;
-  // Only ever mounted after the page has loaded in the browser, but guard SSR anyway.
-  const [last] = useState<Last | null>(() => (typeof window === "undefined" ? null : readLast()));
-  const [type, setType] = useState<StockTransactionType | null>(() =>
-    isUnit ? "out_usage" : types.some((t) => t.value === last?.type) ? (last?.type ?? null) : null,
-  );
-  const [date, setDate] = useState(last?.date && last.date <= today ? last.date : today);
-  const [distributorId, setDistributorId] = useState(last?.distributorId ?? "");
-  const [unitId, setUnitId] = useState(last?.unitId ?? "");
+  // These start the same on the server and in the browser's first render (reading sessionStorage
+  // here would make the first browser render differ from the server HTML: React then keeps the
+  // server's markup, so the type select showed the remembered type while the Unit/Distributor field
+  // was missing). The remembered type, date, distributor and unit are applied right after mount.
+  const [type, setType] = useState<StockTransactionType | null>(isUnit ? "out_usage" : null);
+  const [date, setDate] = useState(today);
+  const [distributorId, setDistributorId] = useState("");
+  const [unitId, setUnitId] = useState("");
   const [mode, setMode] = useState<EntryMode>("sisa");
   const [lookups, setLookups] = useState<Lookups | null>(null);
   const [state, setState] = useState<Record<number, RowState>>({});
@@ -93,6 +93,17 @@ export function MutasiTable({
   useEffect(() => {
     if (!isUnit) loadLookups().then(setLookups);
   }, [isUnit]);
+
+  useEffect(() => {
+    const last = readLast();
+    if (!last) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage only exists in the browser, after hydration
+    if (!isUnit && types.some((t) => t.value === last.type)) setType(last.type);
+    if (last.date && last.date <= today) setDate(last.date);
+    setDistributorId(last.distributorId ?? "");
+    setUnitId(last.unitId ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   const get = (id: number) => state[id] ?? EMPTY;
   const patch = (id: number, next: Partial<RowState>) => setState((s) => ({ ...s, [id]: { ...(s[id] ?? EMPTY), ...next } }));
